@@ -1,0 +1,12 @@
+name: The Signal
+brief: Explore spaceflight, astronomy and Earth through NASA’s photographic archives.
+# The default: a blackletter nameplate over a three-column front page.
+theme: print
+design:
+  type:
+    nameplate: blackletter
+    headline: newsreader
+    body: newsreader
+  layout:
+    front: grid
+    columns: 3

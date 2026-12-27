@@ -1,0 +1,79 @@
+---
+import type { Block } from '@masthead/core'
+import Rich from './Rich.astro'
+interface Props {
+  blocks: Block[]
+}
+const { blocks } = Astro.props
+---
+
+{blocks.map((block) =>
+  typeof block === 'string' ? (
+    <p>
+      <Rich text={block} />
+    </p>
+  ) : block.type === 'heading' ? (
+    <h2>
+      <Rich text={block.text} />
+    </h2>
+  ) : block.type === 'list' && block.ordered ? (
+    <ol>
+      {block.items.map((item) => (
+        <li>
+          <Rich text={item} />
+        </li>
+      ))}
+    </ol>
+  ) : block.type === 'list' ? (
+    <ul>
+      {block.items.map((item) => (
+        <li>
+          <Rich text={item} />
+        </li>
+      ))}
+    </ul>
+  ) : block.type === 'table' ? (
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            {block.columns.map((column) => (
+              <th>
+                <Rich text={column} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {block.rows.map((row) => (
+            <tr>
+              {row.map((cell) => (
+                <td>
+                  <Rich text={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ) : block.type === 'quote' ? (
+    <blockquote>
+      <p>
+        <Rich text={block.text} />
+      </p>
+      {block.by && <cite>{block.by}</cite>}
+    </blockquote>
+  ) : block.type === 'code' ? (
+    <pre><code>{block.text}</code></pre>
+  ) : (
+    <dl class="figures">
+      {block.items.map((item) => (
+        <div>
+          <dt>{item.value}</dt>
+          <dd>{item.label}</dd>
+        </div>
+      ))}
+    </dl>
+  ),
+)}

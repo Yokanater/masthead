@@ -1,0 +1,23 @@
+name: The Signal
+brief: Explore spaceflight, astronomy and Earth through NASA’s photographic archives.
+# A literary journal: one narrow column of text, no photos on the front.
+theme: print
+design:
+  colors:
+    page: '#f7f3ea'
+    ink: '#221f1a'
+    muted: '#6d665a'
+    line: '#ddd5c5'
+    accent: '#8a3b12'
+  type:
+    nameplate: garamond
+    headline: garamond
+    body: garamond
+    labels: garamond
+    weight: regular
+    size: large
+  layout:
+    front: column
+    width: narrow
+    density: airy
+    images: none

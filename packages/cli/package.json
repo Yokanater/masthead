@@ -1,0 +1,9 @@
+{
+  "name": "@masthead/cli",
+  "type": "module",
+  "dependencies": {
+    "@masthead/core": "workspace:*",
+    "@masthead/editor": "workspace:*",
+    "@masthead/email": "workspace:*"
+  }
+}

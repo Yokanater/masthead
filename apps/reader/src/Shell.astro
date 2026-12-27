@@ -1,0 +1,58 @@
+---
+import type { Paper } from '@masthead/core'
+import '@fontsource-variable/newsreader/opsz.css'
+import '@fontsource-variable/newsreader/opsz-italic.css'
+import '@fontsource-variable/inter'
+import '@fontsource/unifrakturmaguntia'
+import '@fontsource-variable/source-serif-4/opsz.css'
+import '@fontsource-variable/eb-garamond'
+import '@fontsource/instrument-serif'
+import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/500.css'
+import { attributes } from './design'
+import '@masthead/themes'
+import './style.css'
+interface Props {
+  config: Paper['config']
+  title?: string
+}
+const { config, title = config.name } = Astro.props
+const key = 'masthead/' + config.name + '/theme'
+const { style, ...layout } = attributes(config.design ?? {})
+const brand = config.accent ? `--brand:${config.accent};` : ''
+const initial = (
+  config.name.replace(/^the\s+/i, '').match(/[\p{L}\p{N}]/u)?.[0] ?? 'N'
+).toUpperCase()
+const icon =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#1a1a18"/><text x="16" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="26" fill="#fdfcf9">${initial}</text></svg>`,
+  )
+---
+
+<!doctype html>
+<html
+  lang="en"
+  data-theme={config.theme}
+  style={brand + style || undefined}
+  {...layout}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="icon" href={icon} />
+    {config.brief && <meta name="description" content={config.brief} />}
+    {/* A paper with its own design has one look; otherwise readers may pick a theme. */}
+    <script is:inline define:vars={{ key: config.design ? '' : key }}>
+      try {
+        const theme = key && localStorage.getItem(key)
+        if (['print', 'midnight', 'compact'].includes(theme))
+          document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

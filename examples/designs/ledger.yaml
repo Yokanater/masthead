@@ -1,0 +1,23 @@
+name: The Signal
+brief: Explore spaceflight, astronomy and Earth through NASA’s photographic archives.
+# A morning briefing: a dense list to skim, thumbnails at the side.
+theme: print
+design:
+  colors:
+    page: '#ffffff'
+    ink: '#141414'
+    muted: '#666666'
+    line: '#e6e6e3'
+    accent: '#0b6b4b'
+  type:
+    nameplate: source-serif
+    headline: source-serif
+    body: source-serif
+    labels: plex-mono
+    weight: bold
+    size: small
+  layout:
+    front: list
+    width: narrow
+    density: tight
+    nameplate: left

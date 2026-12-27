@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "date": "2026-12-16",
+  "articles": [
+    {
+      "id": "earthrise",
+      "section": "Spaceflight",
+      "title": "The turn that gave us Earthrise",
+      "summary": "A roll of the Apollo 8 spacecraft brought Earth into view. Decades later, lunar maps and cabin recordings reveal how Bill Anders caught the moment.",
+      "body": [
+        "On Christmas Eve in 1968, the crew of Apollo 8 had cameras trained on the Moon. Then Frank Borman began rolling the spacecraft. A blue and white Earth appeared over the gray horizon.",
+        "The view moved between windows as the capsule turned. Anders had black-and-white film in his camera. He needed a color magazine, and he needed it before the window slipped past Earth again.",
+        "NASA later matched photographs to terrain mapped by the Lunar Reconnaissance Orbiter. Play that reconstruction alongside the tape from the cabin and you can hear just how little time went into making the picture."
+      ],
+      "image": {
+        "file": "rise.jpg",
+        "alt": "Blue Earth rising above the gray lunar horizon",
+        "credit": "Bill Anders / NASA"
+      },
+      "sources": [
+        {
+          "name": "NASA Science",
+          "url": "https://science.nasa.gov/resource/the-story-behind-apollo-8s-famous-earthrise-photo/"
+        }
+      ]
+    },
+    {
+      "id": "wing",
+      "section": "Astronomy",
+      "title": "Inside a neighboring galaxy’s stellar nursery",
+      "summary": "Three telescopes take a closer look at the young stars in the Wing of the Small Magellanic Cloud.",
+      "body": [
+        "At the edge of the Small Magellanic Cloud lies a region astronomers call the Wing. It sits some 200,000 light-years from us, close enough for telescopes to pick apart individual stars.",
+        "The colors here bring together observations from Chandra, Hubble and Spitzer. Each recorded a different part of the spectrum, from X-rays to infrared."
+      ],
+      "image": {
+        "file": "PIA16884.jpg",
+        "alt": "Pink gas and blue stars in the Small Magellanic Cloud",
+        "credit": "NASA / CXC / JPL-Caltech / STScI"
+      },
+      "sources": [
+        {
+          "name": "NASA Science",
+          "url": "https://science.nasa.gov/photojournal/taken-under-the-wing-of-the-small-magellanic-cloud-2/"
+        }
+      ]
+    },
+    {
+      "id": "voices",
+      "section": "Spaceflight",
+      "title": "The voices on the other end of Apollo 11",
+      "summary": "A photograph from Houston turns the camera around on the day of the Moon landing.",
+      "body": [
+        "On July 20, 1969, three astronauts sat in Houston wearing headsets. Their job was to talk to the crew of Apollo 11.",
+        "From left to right, the photograph shows Charlie Duke, Jim Lovell and Fred Haise. On a day remembered for images from the lunar surface, this frame preserves the other half of the conversation."
+      ],
+      "image": {
+        "file": "S69-39601-lg.jpg",
+        "alt": "Astronauts at consoles in Mission Control",
+        "credit": "NASA"
+      },
+      "sources": [
+        {
+          "name": "NASA",
+          "url": "https://www.nasa.gov/image-article/spacecraft-communicators-mission-control/"
+        }
+      ]
+    },
+    {
+      "id": "gulf",
+      "section": "Earth",
+      "title": "Tracing the Gulf Coast by city light",
+      "summary": "From 225 miles up, a single nighttime photograph takes in at least six states.",
+      "body": [
+        "An Expedition 40 crew member looked out from the International Space Station in August 2014 and caught this long sweep of the southern United States.",
+        "Follow the pools of light from Texas through Louisiana, Mississippi and Alabama. Offshore the frame goes nearly black, leaving a coastline drawn by where people live."
+      ],
+      "image": {
+        "file": "iss040e090540-lg.jpg",
+        "alt": "City lights along the Gulf Coast seen from orbit",
+        "credit": "NASA / Expedition 40"
+      },
+      "sources": [
+        {
+          "name": "NASA Earth Science",
+          "url": "https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?frame=90540&mission=ISS040&roll=E"
+        }
+      ]
+    }
+  ]
+}

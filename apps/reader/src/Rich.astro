@@ -1,0 +1,10 @@
+---
+import { inline } from '@masthead/core/text'
+interface Props {
+  text: string
+}
+// `backticks` become <code>; everything else is plain text.
+const parts = inline(Astro.props.text)
+---
+
+{parts.map((part, i) => (i % 2 ? <code>{part}</code> : part))}

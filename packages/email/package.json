@@ -1,0 +1,14 @@
+{
+  "name": "@masthead/email",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@masthead/core": "workspace:*",
+    "nodemailer": "^7"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^7"
+  }
+}

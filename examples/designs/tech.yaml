@@ -1,0 +1,23 @@
+name: The Signal
+brief: Explore spaceflight, astronomy and Earth through NASA’s photographic archives.
+# Tech news: bold sans headlines, mono labels, a nameplate on the left.
+theme: print
+design:
+  colors:
+    page: '#ffffff'
+    ink: '#0d0f12'
+    muted: '#5b616b'
+    line: '#e7e9ed'
+    accent: '#2f5bff'
+  type:
+    nameplate: inter
+    headline: inter
+    body: inter
+    labels: plex-mono
+    weight: bold
+    size: small
+  layout:
+    front: grid
+    columns: 3
+    nameplate: left
+    corners: soft

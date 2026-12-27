@@ -1,0 +1,24 @@
+{
+  "name": "masthead",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun masthead dev",
+    "build": "bun masthead build",
+    "masthead": "bun packages/cli/index.ts",
+    "test": "bun test",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/bun": "latest",
+    "prettier": "latest",
+    "prettier-plugin-astro": "latest",
+    "prettier-plugin-svelte": "latest",
+    "svelte-check": "^4.8.1",
+    "typescript": "^5.9.0"
+  }
+}

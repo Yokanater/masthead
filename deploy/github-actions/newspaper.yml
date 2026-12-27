@@ -1,0 +1,243 @@
+# Daily newspaper on GitHub Actions: edit -> validate -> commit -> build -> Pages -> email.
+#
+# Copy this file to .github/workflows/newspaper.yml in YOUR PAPER REPO: a repo
+# with newspaper.yaml, editions/ and images/ at its root. Then:
+#
+#   1. Set MASTHEAD_REPO below to the Masthead repository you build with (upstream or your fork).
+#   2. Settings -> Pages -> Source: "GitHub Actions".
+#   3. Settings -> Secrets and variables -> Actions: add the secrets and
+#      variables listed in the table below. All are optional; add what you use.
+#
+#   Secrets                          Used by
+#   ANTHROPIC_API_KEY                edit
+#   RESEND_API_KEY                   send, via Resend
+#   SMTP_URL                         send, via SMTP (or SMTP_HOST/PORT/USER/PASS)
+#   MASTHEAD_EMAIL_FROM, MASTHEAD_EMAIL_TO   send (or set email.from / email.to in newspaper.yaml)
+#
+#   Variables                        Meaning (default)
+#   MASTHEAD_EDIT    true|false          run the built-in editor on the schedule (true)
+#   MASTHEAD_SEND    true|false          email the edition on the schedule (true)
+#   MASTHEAD_PAGES   true|false          deploy to GitHub Pages (true)
+#   MASTHEAD_TZ      e.g. Europe/Paris   timezone that decides "today" (UTC)
+#   MASTHEAD_SITE_URL                    public URL for links in the email
+#                                    (the Pages URL, when Pages is on)
+#
+# Writing editions by hand? Set MASTHEAD_EDIT=false: pushing to editions/ rebuilds
+# the site, and the schedule emails the edition dated today, if there is one.
+# No email? Set MASTHEAD_SEND=false.
+
+name: Newspaper
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # every day at 06:00 UTC; GitHub may start it late
+  workflow_dispatch:
+    inputs:
+      edit:
+        description: Write the edition with the built-in editor
+        type: boolean
+        default: true
+      send:
+        description: Email the edition
+        type: boolean
+        default: true
+      date:
+        description: Edition date, YYYY-MM-DD (default today)
+        type: string
+  push: # hand-written editions and config changes: rebuild and deploy only
+    branches: [main]
+    paths: ['newspaper.yaml', 'editions/**', 'images/**']
+
+permissions:
+  contents: write # commit the new edition and sent.json back
+  pages: write
+  id-token: write
+
+concurrency:
+  group: newspaper
+  cancel-in-progress: false
+
+env:
+  MASTHEAD_REPO: OWNER/masthead # <- change me
+  MASTHEAD_REF: main # a branch, tag or commit; pin a tag for stability
+  TZ: ${{ vars.MASTHEAD_TZ || 'UTC' }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      date: ${{ steps.plan.outputs.date }}
+      send: ${{ steps.plan.outputs.send }}
+    steps:
+      - name: Check out the paper
+        uses: actions/checkout@v4
+        with:
+          path: paper
+          ref: ${{ github.ref_name }}
+
+      - name: Check out Masthead
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.MASTHEAD_REPO }}
+          ref: ${{ env.MASTHEAD_REF }}
+          path: news
+
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Masthead
+        working-directory: news
+        run: bun install --frozen-lockfile
+
+      # Manual runs obey the form, pushes only rebuild, the schedule obeys the variables.
+      - name: Plan
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_EDIT: ${{ inputs.edit }}
+          INPUT_SEND: ${{ inputs.send }}
+          INPUT_DATE: ${{ inputs.date }}
+          VAR_EDIT: ${{ vars.MASTHEAD_EDIT || 'true' }}
+          VAR_SEND: ${{ vars.MASTHEAD_SEND || 'true' }}
+        run: |
+          date="${INPUT_DATE:-$(date +%F)}"
+          case "$EVENT" in
+            workflow_dispatch) edit="$INPUT_EDIT" send="$INPUT_SEND" ;;
+            push) edit=false send=false ;;
+            *) edit="$VAR_EDIT" send="$VAR_SEND" ;;
+          esac
+          # Never pay for an edition that already exists (re-runs, hand-written days).
+          if [ -f "paper/editions/$date.json" ]; then edit=false; fi
+          echo "date=$date" >> "$GITHUB_OUTPUT"
+          echo "edit=$edit" >> "$GITHUB_OUTPUT"
+          echo "send=$send" >> "$GITHUB_OUTPUT"
+
+      - name: Edit
+        if: steps.plan.outputs.edit == 'true'
+        working-directory: news
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DATE: ${{ steps.plan.outputs.date }}
+        run: bun masthead edit "$GITHUB_WORKSPACE/paper" --date "$DATE"
+
+      - name: Validate
+        working-directory: news
+        run: bun masthead validate "$GITHUB_WORKSPACE/paper"
+
+      - name: Commit the edition
+        working-directory: paper
+        env:
+          DATE: ${{ steps.plan.outputs.date }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add editions images
+          if ! git diff --cached --quiet; then
+            git commit -m "Edition $DATE"
+            git pull --rebase
+            git push
+          fi
+
+      - name: Find the Pages base path
+        id: pages
+        if: vars.MASTHEAD_PAGES != 'false'
+        uses: actions/configure-pages@v5
+
+      # Project sites live under /<repo>/, so the build needs that as its base.
+      # --base and --outDir are passed through to Astro; --outDir must be absolute.
+      - name: Build
+        working-directory: news
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          bun masthead build "$GITHUB_WORKSPACE/paper" \
+            --base "${BASE_PATH%/}/" --outDir "$GITHUB_WORKSPACE/site"
+
+      - name: Upload the site
+        if: vars.MASTHEAD_PAGES != 'false'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: publish
+    if: vars.MASTHEAD_PAGES != 'false'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  send:
+    needs: [publish, deploy]
+    # Runs after a successful deploy, or straight after publish when Pages is off.
+    if: >-
+      always() && needs.publish.result == 'success' &&
+      needs.publish.outputs.send == 'true' &&
+      (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: paper
+          ref: ${{ github.ref_name }} # the branch tip, including today's commit
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.MASTHEAD_REPO }}
+          ref: ${{ env.MASTHEAD_REF }}
+          path: news
+      - uses: oven-sh/setup-bun@v2
+      - name: Install Masthead
+        working-directory: news
+        run: bun install --frozen-lockfile
+
+      - name: Send
+        working-directory: news
+        env:
+          DATE: ${{ needs.publish.outputs.date }}
+          MASTHEAD_SITE_URL: ${{ vars.MASTHEAD_SITE_URL || needs.deploy.outputs.url }}
+          MASTHEAD_EMAIL_FROM: ${{ secrets.MASTHEAD_EMAIL_FROM }}
+          MASTHEAD_EMAIL_TO: ${{ secrets.MASTHEAD_EMAIL_TO }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SMTP_URL: ${{ secrets.SMTP_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: |
+          if [ ! -f "$GITHUB_WORKSPACE/paper/editions/$DATE.json" ]; then
+            echo "::notice::No edition dated $DATE, nothing to send."
+            exit 0
+          fi
+          # Unset secrets arrive as empty strings; drop them so defaults apply.
+          for name in MASTHEAD_SITE_URL MASTHEAD_EMAIL_FROM MASTHEAD_EMAIL_TO RESEND_API_KEY \
+            SMTP_URL SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS; do
+            if [ -z "${!name}" ]; then unset "$name"; fi
+          done
+          # A weekly or monthly paper has no edition on most days.
+          if [ ! -f "$GITHUB_WORKSPACE/paper/editions/$DATE.json" ]; then
+            echo "No edition for $DATE."; exit 0
+          fi
+          bun masthead send "$GITHUB_WORKSPACE/paper" --date "$DATE"
+
+      # sent.json records who has each edition (hashed), so re-runs never send twice.
+      - name: Commit the send log
+        if: always()
+        working-directory: paper
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sent.json 2>/dev/null || exit 0
+          if ! git diff --cached --quiet; then
+            git commit -m "Record sent editions"
+            git pull --rebase
+            git push
+          fi

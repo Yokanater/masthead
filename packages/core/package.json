@@ -1,0 +1,13 @@
+{
+  "name": "@masthead/core",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./load": "./load.ts",
+    "./text": "./text.ts"
+  },
+  "dependencies": {
+    "yaml": "^2",
+    "zod": "^4"
+  }
+}

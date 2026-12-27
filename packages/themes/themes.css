@@ -1,0 +1,30 @@
+/* A theme is a set of tokens. The reader's layout reads only these. */
+:root {
+  --page: #fdfcf9;
+  --ink: #1a1a18;
+  --secondary: #63625d;
+  --line: #e2e0d9;
+  --accent: var(--brand, #204ac4);
+  --headline: 'Newsreader Variable', Georgia, serif;
+  --text: 'Newsreader Variable', Georgia, serif;
+  --ui: 'Inter Variable', system-ui, sans-serif;
+  --nameplate: UnifrakturMaguntia, serif;
+  --nameplate-size: clamp(48px, 6vw, 82px);
+  color-scheme: light;
+}
+[data-theme='midnight'] {
+  --page: #111418;
+  --ink: #ecebe6;
+  --secondary: #a3a5a8;
+  --line: #2b3037;
+  --accent: color-mix(in oklch, var(--brand, #7ea6ff) 70%, white);
+  color-scheme: dark;
+}
+[data-theme='compact'] {
+  --page: #fff;
+  --line: #e8e8e5;
+  --accent: var(--brand, #006749);
+  --nameplate: var(--headline);
+  --nameplate-size: 30px;
+  --width: 860px;
+}

@@ -1,0 +1,11 @@
+---
+import { loadPaper } from '@masthead/core/load'
+import Reader from '../components/Reader.svelte'
+import Shell from '../Shell.astro'
+declare const __PAPER__: string
+const { config, editions } = loadPaper(__PAPER__)
+---
+
+<Shell {config}>
+  <Reader client:load {config} {editions} />
+</Shell>

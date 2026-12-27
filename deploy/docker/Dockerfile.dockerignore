@@ -1,0 +1,6 @@
+# BuildKit reads this for deploy/docker/Dockerfile. Keeps the context small and secret-free.
+**/node_modules
+**/dist
+**/.astro
+**/.env*
+.git

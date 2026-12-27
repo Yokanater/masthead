@@ -1,0 +1,17 @@
+# Netlify: copy this file and build.sh to the root of your paper repo.
+# Netlify rebuilds on every push, so a pushed edition is a published edition.
+
+[build]
+  command = "bash build.sh"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  MASTHEAD_REPO = "https://github.com/OWNER/masthead.git" # <- change me
+  MASTHEAD_REF = "main"
+
+# Fingerprinted assets never change; the page itself should always be fresh.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

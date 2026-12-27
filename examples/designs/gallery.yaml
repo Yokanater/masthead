@@ -1,0 +1,22 @@
+name: The Signal
+brief: Explore spaceflight, astronomy and Earth through NASA’s photographic archives.
+# Picture-led: big photographs, headlines only, soft corners.
+theme: print
+design:
+  colors:
+    page: '#f3f3f1'
+    ink: '#18181a'
+    muted: '#6b6b70'
+    line: '#dcdcd8'
+    accent: '#3b46c4'
+  type:
+    nameplate: instrument
+    headline: instrument
+    body: newsreader
+    size: large
+  layout:
+    front: grid
+    columns: 2
+    width: wide
+    summaries: false
+    corners: soft

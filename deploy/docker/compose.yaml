@@ -1,0 +1,42 @@
+# A paper on one machine with Docker: Caddy serves a volume, and a one-shot
+# "publish" job refills it. Run from this directory:
+#
+#   cp ../cron/env.example .env && chmod 600 .env   # fill in; MASTHEAD_DEPLOY is set below
+#   export PAPER_DIR=/path/to/my-paper              # default: ../../../my-paper
+#   docker compose up -d site                       # serve on http://localhost:8080
+#   docker compose run --rm publish                 # edit -> validate -> build -> send
+#
+# Schedule the job from the host's crontab (cron lives outside the container,
+# so nothing runs between editions):
+#
+#   0 6 * * * cd /path/to/masthead/deploy/docker && docker compose run --rm publish >> /var/log/masthead.log 2>&1
+#
+# After updating Masthead: docker compose build publish
+
+services:
+  site:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['8080:80']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - site:/srv:ro
+
+  publish:
+    profiles: [job] # not started by `up`; run it with `docker compose run`
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+      target: engine
+    env_file: .env
+    environment:
+      MASTHEAD_ENV_FILE: /dev/null # settings come from env_file above
+      MASTHEAD_OUT: /tmp/site # built here, then synced, so the live site is never half-written
+      MASTHEAD_DEPLOY: /srv/ # with MASTHEAD_BASE=/my-paper/, use /srv/my-paper/
+    volumes:
+      - ${PAPER_DIR:-../../../my-paper}:/paper # your paper; new editions are written here
+      - site:/srv
+    command: [deploy/cron/publish.sh, /paper]
+
+volumes:
+  site:

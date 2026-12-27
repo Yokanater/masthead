@@ -1,0 +1,4 @@
+{
+  "name": "@masthead/themes",
+  "exports": "./themes.css"
+}

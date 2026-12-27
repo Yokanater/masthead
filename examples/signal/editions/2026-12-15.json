@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "date": "2026-12-15",
+  "articles": [
+    {
+      "id": "galaxy",
+      "section": "Astronomy",
+      "title": "Three views of the heart of the Milky Way",
+      "summary": "Hubble, Spitzer and Chandra piece together a portrait of the center of our galaxy.",
+      "body": [
+        "The gaps between stars can look empty in visible light. Look again in infrared and the same sky is threaded with luminous dust.",
+        "This panorama combines infrared observations with X-rays that trace extremely hot gas. NASA’s original gallery lets you separate the layers and compare what each telescope saw."
+      ],
+      "image": {
+        "file": "PIA12348.jpg",
+        "alt": "Composite panorama of the Milky Way’s center",
+        "credit": "NASA / ESA / SSC / CXC / STScI"
+      },
+      "sources": [
+        {
+          "name": "NASA Science",
+          "url": "https://science.nasa.gov/photojournal/great-observatories-unique-views-of-the-milky-way/"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Plain HTTP on :80. Put TLS in front (a reverse proxy, or replace ":80" with
+# your domain and publish 443 to let Caddy fetch certificates itself).
+:80 {
+	root * /srv
+	encode zstd gzip
+	file_server
+
+	# Fingerprinted assets never change; the page and images should stay fresh.
+	@assets path */_astro/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+}
