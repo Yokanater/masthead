@@ -1,12 +1,8 @@
 import type Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
-import { readFileSync } from 'node:fs'
+// Imported as text so the bundled command carries it.
+import instructions from './editor.md' with { type: 'text' }
 import { edition, type Edition, type Paper } from '@masthead/core'
-
-const instructions = readFileSync(
-  new URL('./editor.md', import.meta.url),
-  'utf8',
-)
 
 export type Message = Anthropic.Beta.BetaMessage
 export type MessageParam = Anthropic.Beta.BetaMessageParam

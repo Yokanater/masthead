@@ -1,6 +1,11 @@
 {
   "name": "masthead",
+  "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "bin": {
+    "masthead": "bin/masthead.js"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -10,7 +15,8 @@
     "build": "bun masthead build",
     "masthead": "bun packages/cli/index.ts",
     "test": "bun test",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "bundle": "bun scripts/bundle.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
