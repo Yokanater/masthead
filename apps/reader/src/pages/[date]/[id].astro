@@ -2,6 +2,7 @@
 import { loadPaper } from '@masthead/core/load'
 import type { Edition, Paper } from '@masthead/core'
 import Shell from '../../Shell.astro'
+import Rich from '../../Rich.astro'
 import Body from '../../Body.astro'
 import { minutes } from '@masthead/core/text'
 declare const __PAPER__: string
@@ -87,7 +88,9 @@ const saved = {
         <span>{read} min read</span>
       </div>
       <h1>{story.title}</h1>
-      <p class="standfirst">{story.summary}</p>
+      <p class="standfirst">
+        <Rich text={story.summary} />
+      </p>
       {story.image && (
         <figure>
           <img

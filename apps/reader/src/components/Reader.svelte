@@ -6,7 +6,7 @@
   import X from '@lucide/svelte/icons/x'
   import Check from '@lucide/svelte/icons/check'
   import type { Paper, Edition } from '@masthead/core'
-  import { minutes, plain } from '@masthead/core/text'
+  import { minutes, plain, inline } from '@masthead/core/text'
 
   const themes = ['print', 'midnight', 'compact'] as const
   // Works whether or not the host adds a trailing slash to a sub-path.
@@ -235,7 +235,11 @@
               {a.section}{#if mode}<span>{short(a.date)}</span>{/if}
             </div>
             <h2><a href={page(a)}>{a.title}</a></h2>
-            <p>{a.summary}</p>
+            <p>
+              {#each inline(a.summary) as part, i}{#if i % 2}<code>
+                    {part}
+                  </code>{:else}{part}{/if}{/each}
+            </p>
             <div class="meta">
               <span>{minutes(a)} min read</span>
               {@render save(a)}

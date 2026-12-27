@@ -1,10 +1,16 @@
 import { test, expect } from 'bun:test'
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { edition, type Paper } from '@masthead/core'
 import { check, edit, key, prompt, type Message, type Send } from './edit'
-import { load, next, run, start, today } from './index'
+import { assignment, load, next, run, start, today } from './index'
 
 const signal = resolve(import.meta.dir, '../../examples/signal')
 const paper = load(signal)
@@ -331,6 +337,10 @@ test('the paper comes out at the pace the reader chose', async () => {
   expect(next('weekday', '2027-01-08', '2027-01-08')).toBe('2027-01-11')
   expect(next('weekday', undefined, '2027-01-09')).toBe('2027-01-11')
   expect(next('week', undefined, '2027-01-06')).toBe('2027-01-06')
+  // Twice a week, on Mondays and Thursdays. 2027-01-04 is a Monday.
+  expect(next(['mon', 'thu'], '2027-01-04', '2027-01-04')).toBe('2027-01-07')
+  expect(next(['mon', 'thu'], '2027-01-07', '2027-01-08')).toBe('2027-01-11')
+  expect(next(['mon', 'thu'], undefined, '2027-01-05')).toBe('2027-01-07')
 
   const dir = mkdtempSync(join(tmpdir(), 'masthead-editor-'))
   writeFileSync(
@@ -381,4 +391,33 @@ test('a paper can be started from one sentence', async () => {
   })
   // It never overwrites a paper that exists.
   expect(await start(dir, wish, [], script().send, quiet)).toBe(1)
+})
+
+test('any agent can ask for its assignment', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'masthead-editor-'))
+  writeFileSync(
+    join(dir, 'newspaper.yaml'),
+    'name: Weekly\nbrief: Rust news\neditor:\n  every: week\n  stories: 4\n',
+  )
+  const lines: string[] = []
+  const say = (line: string) => lines.push(line)
+  expect(assignment(dir, ['--date', date], say)).toBe(0)
+  const file = join(dir, 'editions', date + '.json')
+  expect(lines[0]).toContain(`Write the edition to ${file}`)
+  expect(lines[0]).toContain(`File to write: ${file}`)
+  expect(lines[0]).toContain(join(dir, 'notes', date + '.md'))
+  expect(lines[0]).toContain('"version": 1')
+  expect(lines[0]).toContain('about 4 stories')
+  expect(lines[0]).toContain('Rust news')
+  expect(lines[0]).toContain('roughly the past 7 days')
+  expect(lines[0]).toContain('bun masthead validate')
+  expect(lines[0]).not.toContain('Your final answer')
+
+  // Once that edition exists, nothing is due for a week.
+  mkdirSync(join(dir, 'editions'))
+  writeFileSync(file, JSON.stringify({ version: 1, date, articles: [story()] }))
+  lines.length = 0
+  expect(assignment(dir, ['--date', '2027-01-06'], say)).toBe(0)
+  expect(lines[0]).toContain('next is due 2027-01-11')
+  expect(assignment(dir, ['--nope'], say)).toBe(1)
 })

@@ -1,0 +1,23 @@
+name: The Signal
+brief: Explore spaceflight, astronomy and Earth through NASA’s photographic archives.
+# A terminal: dark page, green accent, monospace throughout, one dense list.
+theme: midnight
+design:
+  colors:
+    page: '#0b0f0c'
+    ink: '#d6e2d3'
+    muted: '#7d8f7c'
+    line: '#1f2a21'
+    accent: '#4ade80'
+  type:
+    nameplate: plex-mono
+    headline: plex-mono
+    body: plex-mono
+    labels: plex-mono
+    size: small
+  layout:
+    front: list
+    width: narrow
+    density: tight
+    images: none
+    nameplate: left

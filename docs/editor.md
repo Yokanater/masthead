@@ -33,7 +33,8 @@ recent editions ┘            (web search,          │
    attempts. On the last attempt, articles that still fail are dropped and
    listed as skipped, and the rest are written to `editions/<date>.json`.
 6. **Report.** The command prints the stories, their sources, and what was
-   skipped and why.
+   skipped and why. The skipped list is also saved to `notes/<date>.md`, which
+   is never published.
 
 The agent never touches your files. It has two tools, search and fetch, and it
 hands back text. The command sets the date and writes the one file.
@@ -80,8 +81,8 @@ freely; `brief` stays plain words and you can rewrite it at any time.
 
 ## How often it comes out
 
-`editor.every` is `day` (the default), `weekday`, `week`, `month`, or a number
-of days. `bun masthead edit` does nothing, and exits successfully, until the
+`editor.every` is `day` (the default), `weekday`, `week`, `month`, a number of
+days, or a list of weekdays such as `[mon, thu]`. `bun masthead edit` does nothing, and exits successfully, until the
 next edition is due, so a scheduler can run it every day whatever the pace.
 The agent is told the period to cover: everything since the last edition.
 `--force` writes an edition now.
@@ -106,7 +107,7 @@ brief: >
 editor:
   agent: claude # or api
   model: sonnet # any model the chosen agent accepts
-  every: week # day, weekday, week, month, or a number of days
+  every: week # day, weekday, week, month, a number of days, or [mon, thu]
   stories: 5 # roughly; the editor runs more or fewer as the news demands
   length: standard # typical story: brief (~120 words), standard (~400), long (~900), or a number
   language: Hindi
@@ -130,9 +131,20 @@ bun masthead edit my-paper --length brief     # shorter articles, this run only
 bun masthead edit my-paper --agent api --model claude-opus-5-6
 ```
 
-## Bring a different agent
+## Bring your own agent
 
-Any agent that can search the web and write a file can be your editor. Give it
-the [edition skill](../skills/edition/SKILL.md), then run
-`bun masthead validate my-paper`. That path skips the source check above, so
-the validator only confirms the file's shape.
+The built-in editor is optional. Any agent that can search the web and write a
+file can edit your paper, and for most people that is the simplest way to run
+Masthead: point the agent at [AGENTS.md](../AGENTS.md).
+
+```sh
+bun masthead assignment my-paper   # prints what to cover and the file to write
+bun masthead validate my-paper     # checks what the agent wrote
+```
+
+`assignment` gives an outside agent the same instructions, period, brief and
+list of covered stories that the built-in editor gets, and respects the same
+schedule. The difference is trust: the built-in editor's sources are checked
+against what its web tools returned, while an outside agent's edition is only
+checked for shape. The [edition skill](../skills/edition/SKILL.md) packages
+this for agents that use skills.

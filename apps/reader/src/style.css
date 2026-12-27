@@ -298,7 +298,7 @@ input {
   color: var(--secondary);
   font-size: 0.85em;
 }
-.detail code {
+code {
   padding: 0.1em 0.32em;
   border-radius: 4px;
   background: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -317,7 +317,7 @@ input {
   border-radius: 6px;
   font-size: 16px;
 }
-.detail pre code {
+pre code {
   padding: 0;
   background: none;
   overflow-wrap: normal;

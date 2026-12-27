@@ -45,6 +45,15 @@ export const design = z.strictObject({
 })
 export type Design = z.infer<typeof design>
 
+export const weekdays = [
+  'sun',
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+] as const
 export const config = z.strictObject({
   name: z.string().trim().min(1),
   theme: z.enum(['print', 'midnight', 'compact']).default('print'),
@@ -56,11 +65,13 @@ export const config = z.strictObject({
     .strictObject({
       agent: z.enum(['claude', 'api']).optional(),
       model: z.string().trim().min(1).optional(),
-      // How often the paper comes out: a named rhythm or a number of days.
+      // How often the paper comes out: a named rhythm, a number of days, or
+      // the days of the week it appears, like [mon, thu].
       every: z
         .union([
           z.enum(['day', 'weekday', 'week', 'month']),
           z.number().int().min(1).max(90),
+          z.array(z.enum(weekdays)).min(1).max(7),
         ])
         .optional(),
       // Roughly how many stories. The editor may run more or fewer.
@@ -159,3 +170,7 @@ export const edition = z
 
 export type Edition = z.infer<typeof edition>
 export type Paper = { config: z.infer<typeof config>; editions: Edition[] }
+
+/** The two file formats as JSON Schema, for agents and editors. */
+export const schema = (which: 'config' | 'edition') =>
+  z.toJSONSchema(which === 'edition' ? edition : config, { io: 'input' })

@@ -5,10 +5,10 @@ import Anthropic from '@anthropic-ai/sdk'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { parse, stringify } from 'yaml'
 import { z } from 'zod'
-import { config, type Paper } from '@masthead/core'
+import { config, weekdays, type Paper } from '@masthead/core'
 import { loadPaper } from '@masthead/core/load'
 import { agent } from './agent'
-import { draft, edit, span, text, type Every, type Send } from './edit'
+import { draft, edit, prompt, span, text, type Every, type Send } from './edit'
 
 export const DEFAULT_MODEL = 'claude-opus-5-6'
 const usage =
@@ -119,9 +119,11 @@ export function next(
       const d = new Date(last)
       d.setUTCMonth(d.getUTCMonth() + 1)
       on = d.toISOString().slice(0, 10)
-    } else on = add(last, span(every))
+    } else on = add(last, Array.isArray(every) ? 1 : span(every))
     if (on < date) on = date
   }
+  if (Array.isArray(every))
+    while (!every.includes(weekdays[new Date(on).getUTCDay()])) on = add(on, 1)
   if (every === 'weekday')
     while ([0, 6].includes(new Date(on).getUTCDay())) on = add(on, 1)
   return on
@@ -254,6 +256,60 @@ Reply with a single JSON object and nothing else:
   }
 }
 
+/**
+ * The same assignment the built-in editor gets, printed for any other agent:
+ * what to cover, for which dates, and the file to write. The agent brings its
+ * own web tools and model; `validate` checks what it wrote.
+ */
+export function assignment(
+  directory: string,
+  args: string[] = [],
+  log: (line: string) => void = console.log,
+): number {
+  try {
+    const { force, ...flags } = options(args)
+    const paper = load(directory)
+    const settings = paper.config.editor
+    const date = flags.date ?? today()
+    const last = paper.editions[0]?.date
+    const on = next(settings?.every, last, date)
+    if (!force && on > date && !(flags.date && last && date <= last)) {
+      log(
+        `Nothing to write. ${last ? `The last edition is ${last} and the` : 'The'} next is due ${on}. Pass --force for the assignment anyway.`,
+      )
+      return 0
+    }
+    const own = join(directory, 'editor.md')
+    const file = join(directory, 'editions', date + '.json')
+    const length = flags.length
+      ? config.shape.editor
+          .unwrap()
+          .shape.length.parse(
+            /^\d+$/.test(flags.length) ? Number(flags.length) : flags.length,
+          )
+      : settings?.length
+    const { system, user } = prompt(paper, {
+      date,
+      file,
+      stories: settings?.stories,
+      length,
+      language: settings?.language,
+      every: settings?.every,
+      instructions: existsSync(own) ? readFileSync(own, 'utf8') : undefined,
+    })
+    log(`${user.replace(/\n\nResearch and write the edition for .*$/, '')}
+
+---
+
+${system}
+
+When the file is written, run \`bun masthead validate ${directory}\` from the Masthead checkout and fix anything it reports. Use your own web search and page-reading tools for the research, and cite only pages you actually opened.`)
+    return 0
+  } catch (error) {
+    return fail(error)
+  }
+}
+
 export async function run(
   directory: string,
   args: string[],
@@ -324,6 +380,12 @@ export async function run(
         log(`   ${source.name}: ${source.url}`)
     })
     if (report.skipped.length) {
+      // Kept beside the paper, never published.
+      mkdirSync(join(directory, 'notes'), { recursive: true })
+      await writeFile(
+        join(directory, 'notes', date + '.md'),
+        `# Skipped on ${date}\n\n${report.skipped.map((s) => `- ${s.story}: ${s.reason}`).join('\n')}\n`,
+      )
       log('\nSkipped:')
       for (const item of report.skipped) log(`- ${item.story}: ${item.reason}`)
     }

@@ -414,3 +414,37 @@ test('explains what is missing instead of sending', async () => {
   expect(await run(join(dir, 'missing'), [], box.options())).toBe(1)
   expect(box.sent).toHaveLength(0)
 })
+
+test('the email wears the paper’s design', () => {
+  const plain = render(paper.config, issue).html
+  expect(plain).toContain('background:#fdfcf9')
+  expect(plain).toContain('prefers-color-scheme: dark')
+
+  const { html } = render(
+    {
+      ...paper.config,
+      accent: '#00694b',
+      design: {
+        colors: { page: '#0e1116', ink: '#e8e6e1', accent: '#ffb000' },
+        type: { nameplate: 'inter', headline: 'inter', body: 'plex-mono' },
+        layout: { nameplate: 'left', images: 'none' },
+      },
+    },
+    issue,
+    { site },
+  )
+  expect(html).toContain('background:#0e1116')
+  expect(html).toContain('color:#e8e6e1')
+  expect(html).toContain('color:#ffb000')
+  expect(html).not.toContain('#00694b')
+  expect(html).toContain("'IBM Plex Mono'")
+  expect(html).toContain('content="dark only"')
+  // Its own colours are kept: nothing swaps them in dark mode.
+  expect(html).not.toContain('prefers-color-scheme')
+  expect(html).not.toContain('<img')
+  expect(html).toContain('<td align="left"')
+
+  expect(render({ ...paper.config, theme: 'midnight' }, issue).html).toContain(
+    'background:#111418',
+  )
+})

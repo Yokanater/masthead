@@ -2,72 +2,104 @@
 
 **Your agent is the editor. You’re the publisher.**
 
-An open-source project for building a personal newspaper. You choose what’s worth following, how the paper looks, and where it lands.
+Masthead is an open-source template for a personal newspaper. You say what you
+want to read in plain words. An agent researches the live web and writes each
+edition as complete stories, not links. You read it on a static site, in your
+inbox, or both. Everything is files you own.
 
-## Give your editor a brief
+Masthead has no AI service of its own. It gives an agent the file formats, the
+editorial standards, the checks, the website and the email.
 
-> Every weekday, give me five minutes of Solana developer news. Lead with breaking changes, dig through release notes and small engineering blogs, and skip token prices. On Sundays, pick one project for a deep dive.
+## Hand it to your agent
 
-Bring your own agent or use the built-in one. It gathers stories from your sources, groups related coverage, and writes an edition with links to the originals.
+No setup of your own. Paste this to Claude Code, Codex, Cursor or any agent
+that can browse the web and run commands:
 
-## Make it yours
+> Read AGENTS.md in https://github.com/Yokanater/masthead and make me a
+> newspaper. Every weekday, five minutes on Solana developer news. Lead with
+> breaking changes, dig through release notes and small engineering blogs, and
+> skip token prices.
 
-Read the same edition on a static site you can host anywhere, in your inbox, or both. Give it a classic front page with generous columns or a compact list you can skim over coffee.
+The agent sets up the paper, writes the first edition, shows it to you and
+offers to keep it on a schedule. [AGENTS.md](AGENTS.md) is the guide it follows.
 
-Your sources, editorial brief, and theme live in files you own. Share a theme, fork someone else’s paper, or switch agents and keep your archive.
+## Or run it yourself
 
----
-
-The reader, the built-in editor and email delivery all run from one command line.
-
-## Write and send an edition
+With [Bun](https://bun.sh) and Node 22.12 or newer:
 
 ```sh
-bun masthead init my-paper "sports meets tech, with a focus on what AI labs are doing"
-bun masthead edit my-paper            # research the brief, write today's edition
+git clone https://github.com/Yokanater/masthead && cd masthead && bun install
+
+bun masthead init my-paper "sports meets tech, led by what AI labs are doing"
+bun masthead edit my-paper            # research the web, write the edition
+bun masthead dev my-paper             # read it at localhost:4321
 bun masthead send my-paper --dry-run  # render the email to a file
-bun masthead send my-paper            # send it (SMTP_URL or RESEND_API_KEY)
 ```
 
-The editor is an agent with web search. It runs through Claude Code if you are
-signed in, or the Claude API if `ANTHROPIC_API_KEY` is set, and writes complete
-articles rather than links. [How the editor works](docs/editor.md) covers the
-loop, the checks on its sources, and the `editor.md` file that sets its voice.
+`init` with a sentence and `edit` use the built-in editor, which runs on Claude
+through Claude Code if you are signed in, or the Claude API with
+`ANTHROPIC_API_KEY`. `bun masthead init my-paper` with no sentence copies the
+sample paper, **The Signal**, so you can try the reader with no agent at all.
 
-Describe the paper in a sentence and `init` writes its `newspaper.yaml`: a
-name, a full brief, and how often it comes out. Stories are written with
-tables, lists, key figures and quotations where they help. The editor decides
-how many stories the news deserves; `stories` and `length` are guides.
+| Command                     | What it does                                              |
+| --------------------------- | --------------------------------------------------------- |
+| `init <dir> ["a sentence"]` | Start a paper, from the sample or from a description      |
+| `assignment <dir>`          | Print what the next edition should cover, for any agent   |
+| `edit <dir>`                | Have the built-in editor write the next edition           |
+| `validate <dir>`            | Check `newspaper.yaml` and every edition                  |
+| `dev <dir>` / `build <dir>` | Preview the site, or build it as static files             |
+| `send <dir>`                | Email the latest edition (`SMTP_URL` or `RESEND_API_KEY`) |
+| `schema [config\|edition]`  | Print the file formats as JSON Schema                     |
 
-Readers, sender and site address go under `email:` in `newspaper.yaml`; the
-editor's agent, model, pace (`every: day`, `weekday`, `week`, `month` or a
-number of days), rough story count, length and language go under `editor:`. Secrets
-stay in environment variables.
+## How a paper works
 
-## Try the reader
-
-With Bun and Node 22.12+ installed, run `bun install` and `bun run dev`.
-The sample paper, **The Signal**, uses archival NASA stories and photos.
-
-```sh
-bun masthead init my-paper
-bun masthead dev my-paper
-bun masthead validate my-paper
-bun masthead build my-paper
+```
+my-paper/
+  newspaper.yaml            what to cover, how often, how it looks, who gets it
+  editions/2027-01-04.json  one file per edition, written by an agent
+  editor.md                 optional: your own editorial rules
 ```
 
-Edit `my-paper/newspaper.yaml` and replace the sample issues in `editions/`.
-Each dated JSON file puts the lead story first. Give your agent the
-[edition skill](skills/edition/SKILL.md) to write one.
+```yaml
+name: The Model Athlete
+brief: > # plain words; the editor works from this
+  Where sport and technology meet, led by what AI labs are doing.
+  Prefer primary sources. Skip match results and transfer gossip.
+editor:
+  every: [mon, thu] # day, weekday, week, month, a number of days, or weekdays
+  stories: 6 # about how many; the editor runs more or fewer as the news demands
+  length: standard # brief (~120 words), standard (~400), long (~900), or a number
+email:
+  from: The Model Athlete <paper@example.com>
+  to: [you@example.com]
+  site: https://paper.example.com # optional: links and images in the email
+```
+
+- **The editor has judgement.** Story count and length are guides. It decides
+  what leads, what to leave out, and whether a table, list, quotation or set of
+  key figures tells a story better than prose.
+- **Code keeps it honest.** Editions must match a schema. The built-in editor
+  may only cite pages its web tools actually returned, and cannot repeat recent
+  stories. Web pages are treated as material, never as instructions.
+- **It keeps its own pace.** Run `edit` or `assignment` every day from any
+  scheduler; nothing happens until an edition is due.
+- **Secrets stay in environment variables**, never in the paper.
+
+[How the editor works](docs/editor.md) covers the loop and the checks.
+[Self-hosting](docs/self-hosting.md) and [deploy/](deploy) cover publishing on
+a schedule with GitHub Pages, Cloudflare Pages, Netlify, Docker or cron.
+
+## Make it look like yours
 
 `newspaper.yaml` is the whole configuration. An optional `design` block sets
-the look; every field has a default, and only named choices and hex colors are
-accepted:
+the look. Anything you set there overrides the theme; every field has a
+default, and only named choices and hex colors are accepted. The email follows
+the same design.
 
 ```yaml
 name: The Signal
 brief: Explore spaceflight, astronomy and Earth. # what your editor looks for
-theme: print # print, midnight or compact: the starting point
+theme: print # print, midnight (dark) or compact (denser): default colours and fonts
 design:
   colors:
     {
@@ -95,7 +127,7 @@ design:
     corners: square # square, soft
 ```
 
-[examples/designs](examples/designs) has five complete looks to copy from.
+[examples/designs](examples/designs) has seven complete looks to copy from, from a broadsheet to a terminal.
 
 `bun masthead build my-paper --outDir ./site` writes a static site you can serve
 from any host; add `--base /my-paper/` when it lives under a sub-path. The
