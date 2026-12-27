@@ -1,6 +1,6 @@
 # Masthead
 
-**Modular, Agentic Journalism **
+**Modular, Agentic Journalism**
 
 Masthead is an open-source template for a personal newspaper. You say what you
 want to read in plain words. An agent researches the live web and writes each
