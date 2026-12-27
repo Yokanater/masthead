@@ -46,15 +46,15 @@ through Claude Code if you are signed in, or the Claude API with
 `ANTHROPIC_API_KEY`. `masthead init my-paper` with no sentence copies the
 sample paper, **The Signal**, so you can try the reader with no agent at all.
 
-| Command                     | What it does                                              |
-| --------------------------- | --------------------------------------------------------- |
-| `init <dir> ["a sentence"]` | Start a paper, from the sample or from a description      |
-| `assignment <dir>`          | Print what the next edition should cover, for any agent   |
-| `edit <dir>`                | Have the built-in editor write the next edition           |
-| `validate <dir>`            | Check `newspaper.yaml` and every edition                  |
-| `dev <dir>` / `build <dir>` | Preview the site, or build it as static files             |
-| `send <dir>`                | Email the latest edition (`SMTP_URL` or `RESEND_API_KEY`) |
-| `schema [config\|edition]`  | Print the file formats as JSON Schema                     |
+| Command                     | What it does                                             |
+| --------------------------- | -------------------------------------------------------- |
+| `init <dir> ["a sentence"]` | Start a paper, from the sample or from a description     |
+| `assignment <dir>`          | Print what the next edition should cover, for any agent  |
+| `edit <dir>`                | Have the built-in editor write the next edition          |
+| `validate <dir>`            | Check `newspaper.yaml` and every edition                 |
+| `dev <dir>` / `build <dir>` | Preview the site, or build it as static files            |
+| `send <dir>`                | Email the latest edition (a relay token, Resend or SMTP) |
+| `schema [config\|edition]`  | Print the file formats as JSON Schema                    |
 
 ## How a paper works
 

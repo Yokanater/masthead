@@ -5,13 +5,21 @@ import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { loadPaper } from '@masthead/core/load'
 import { render } from './render'
-import { pick, transports, type Env, type Transport } from './transports'
+import {
+  pick,
+  ticket,
+  transports,
+  type Env,
+  type Transport,
+} from './transports'
 
 export { render, type RenderOptions, type Rendered } from './render'
 export {
   pick,
+  relay,
   resend,
   smtp,
+  ticket,
   transports,
   type Env,
   type Message,
@@ -27,7 +35,8 @@ const usage = `masthead send [directory] [flags]
   --force            send again to readers who already have this edition
 
 Environment: MASTHEAD_EMAIL_FROM, MASTHEAD_EMAIL_TO (comma separated), MASTHEAD_SITE_URL,
-MASTHEAD_EMAIL_UNSUBSCRIBE, MASTHEAD_EMAIL_TRANSPORT (smtp or resend), RESEND_API_KEY,
+MASTHEAD_EMAIL_UNSUBSCRIBE, MASTHEAD_EMAIL_TRANSPORT (smtp, resend or relay), RESEND_API_KEY,
+MASTHEAD_RELAY_TOKEN (a token from someone who hosts a Masthead relay),
 SMTP_URL or SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS.`
 
 /** Readers who have each edition, by hashed address so the file can be public. */
@@ -94,12 +103,21 @@ export async function run(
       return { ...mail, to, headers }
     }
 
+    // Through a relay, the token decides who is mailed and from what address.
+    const { name, transport } = flags['dry-run']
+      ? { name: '', transport: undefined }
+      : pick(env, settings.transport, options.transports ?? transports)
+    const relayed =
+      name === 'relay' ? ticket(env.MASTHEAD_RELAY_TOKEN) : undefined
     const test = flags.to?.flatMap(list)
     const readers = [
       ...new Map(
-        (test ?? [...(settings.to ?? []), ...list(env.MASTHEAD_EMAIL_TO)]).map(
-          (address) => [address.toLowerCase(), address],
-        ),
+        (
+          test ?? [
+            ...(relayed ? [relayed.to] : (settings.to ?? [])),
+            ...(relayed ? [] : list(env.MASTHEAD_EMAIL_TO)),
+          ]
+        ).map((address) => [address.toLowerCase(), address]),
       ).values(),
     ]
     const invalid = readers.find((a) => !/^[^\s@<>,]+@[^\s@<>,]+$/.test(a))
@@ -126,7 +144,8 @@ export async function run(
       return 0
     }
 
-    const from = env.MASTHEAD_EMAIL_FROM || settings.from
+    const from =
+      env.MASTHEAD_EMAIL_FROM || settings.from || (relayed && paper.config.name)
     if (!from) throw Error('Set email.from or MASTHEAD_EMAIL_FROM')
     if (!readers.length)
       throw Error('No readers. Set email.to, MASTHEAD_EMAIL_TO or --to')
@@ -147,15 +166,10 @@ export async function run(
       return 0
     }
 
-    const { name, transport } = pick(
-      env,
-      settings.transport,
-      options.transports ?? transports,
-    )
     let failed = 0
     for (const to of pending) {
       try {
-        await transport.send({ from, ...compose(to) })
+        await transport!.send({ from, ...compose(to) })
       } catch (error) {
         failed++
         print(

@@ -97,17 +97,18 @@ the others take `MASTHEAD_BASE`.
 
 Secrets are environment variables, never files in the paper.
 
-| Variable                                           | For                                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `ANTHROPIC_API_KEY`                                | `edit`                                                                               |
-| `RESEND_API_KEY`                                   | `send` through Resend                                                                |
-| `SMTP_URL`                                         | `send` through SMTP, e.g. `smtps://user:pass@smtp.example.com:465`                   |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | SMTP, spelled out, instead of `SMTP_URL` (port defaults to 587)                      |
-| `MASTHEAD_EMAIL_TRANSPORT`                         | `smtp` or `resend`, when both are configured                                         |
-| `MASTHEAD_EMAIL_FROM`                              | sender, e.g. `The Signal <paper@example.com>`                                        |
-| `MASTHEAD_EMAIL_TO`                                | readers, comma separated                                                             |
-| `MASTHEAD_SITE_URL`                                | public address of the site, for links and images in the email                        |
-| `MASTHEAD_EMAIL_UNSUBSCRIBE`                       | `mailto:` or `https://` unsubscribe address; `{email}` is replaced with the reader's |
+| Variable                                           | For                                                                                   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`                                | `edit`                                                                                |
+| `RESEND_API_KEY`                                   | `send` through Resend                                                                 |
+| `MASTHEAD_RELAY_TOKEN`                             | `send` through someone's [Masthead relay](../relay/README.md); no mail account needed |
+| `SMTP_URL`                                         | `send` through SMTP, e.g. `smtps://user:pass@smtp.example.com:465`                    |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | SMTP, spelled out, instead of `SMTP_URL` (port defaults to 587)                       |
+| `MASTHEAD_EMAIL_TRANSPORT`                         | `smtp` or `resend`, when both are configured                                          |
+| `MASTHEAD_EMAIL_FROM`                              | sender, e.g. `The Signal <paper@example.com>`                                         |
+| `MASTHEAD_EMAIL_TO`                                | readers, comma separated                                                              |
+| `MASTHEAD_SITE_URL`                                | public address of the site, for links and images in the email                         |
+| `MASTHEAD_EMAIL_UNSUBSCRIBE`                       | `mailto:` or `https://` unsubscribe address; `{email}` is replaced with the reader's  |
 
 The non-secret ones can live in `newspaper.yaml` instead (the environment
 wins when both are set):

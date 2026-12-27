@@ -4,7 +4,16 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { config } from '@masthead/core'
 import { loadPaper } from '@masthead/core/load'
-import { pick, render, resend, run, sentLog, smtp, type Message } from './index'
+import {
+  pick,
+  relay,
+  render,
+  resend,
+  run,
+  sentLog,
+  smtp,
+  type Message,
+} from './index'
 
 const sample = resolve(import.meta.dir, '../../examples/signal')
 const paper = loadPaper(sample)
@@ -446,5 +455,52 @@ test('the email wears the paper’s design', () => {
 
   expect(render({ ...paper.config, theme: 'midnight' }, issue).html).toContain(
     'background:#111418',
+  )
+})
+
+test('a relay token is all a reader needs to be sent their paper', async () => {
+  const { issue } = await import('../../relay/api/send')
+  const token = issue('friend@example.test', 'https://relay.test/api/send', 's')
+  const calls: { url: string; headers: Record<string, string>; body: any }[] =
+    []
+  const request = (async (url: string, init: RequestInit) => {
+    calls.push({
+      url,
+      headers: init.headers as Record<string, string>,
+      body: JSON.parse(init.body as string),
+    })
+    return Response.json({ ok: true })
+  }) as unknown as typeof fetch
+  // No email block at all: the token supplies the relay and the reader.
+  const dir = await copy()
+  const lines: string[] = []
+  const options = {
+    env: { MASTHEAD_RELAY_TOKEN: token },
+    print: (line: string) => void lines.push(line),
+    transports: {
+      relay: (env: Record<string, string | undefined>) => relay(env, request),
+    },
+  }
+  expect(await run(dir, [], options)).toBe(0)
+  expect(calls).toHaveLength(1)
+  expect(calls[0].url).toBe('https://relay.test/api/send')
+  expect(calls[0].headers.Authorization).toBe('Bearer ' + token)
+  expect(calls[0].body.name).toBe('The Signal')
+  expect(calls[0].body.html).toContain('<html')
+  expect(calls[0].body.to).toBeUndefined()
+  expect(lines.join('\n')).toContain('1 of 1 reader(s) by relay')
+  // A refusal is reported with the relay's reason.
+  const refuse = (async () =>
+    Response.json(
+      { error: 'already today' },
+      { status: 429 },
+    )) as unknown as typeof fetch
+  expect(
+    relay({ MASTHEAD_RELAY_TOKEN: token }, refuse).send(
+      {} as Message & { from: string },
+    ),
+  ).rejects.toThrow()
+  expect(() => relay({ MASTHEAD_RELAY_TOKEN: 'junk' })).toThrow(
+    'MASTHEAD_RELAY_TOKEN',
   )
 })

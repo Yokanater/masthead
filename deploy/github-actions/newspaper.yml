@@ -10,6 +10,7 @@
 #
 #   Secrets                          Used by
 #   ANTHROPIC_API_KEY                edit
+#   MASTHEAD_RELAY_TOKEN             send, via a Masthead relay (no mail account needed)
 #   RESEND_API_KEY                   send, via Resend
 #   SMTP_URL                         send, via SMTP (or SMTP_HOST/PORT/USER/PASS)
 #   MASTHEAD_EMAIL_FROM, MASTHEAD_EMAIL_TO   send (or set email.from / email.to in newspaper.yaml)
@@ -207,6 +208,7 @@ jobs:
           MASTHEAD_EMAIL_FROM: ${{ secrets.MASTHEAD_EMAIL_FROM }}
           MASTHEAD_EMAIL_TO: ${{ secrets.MASTHEAD_EMAIL_TO }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MASTHEAD_RELAY_TOKEN: ${{ secrets.MASTHEAD_RELAY_TOKEN }}
           SMTP_URL: ${{ secrets.SMTP_URL }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -219,6 +221,7 @@ jobs:
           fi
           # Unset secrets arrive as empty strings; drop them so defaults apply.
           for name in MASTHEAD_SITE_URL MASTHEAD_EMAIL_FROM MASTHEAD_EMAIL_TO RESEND_API_KEY \
+            MASTHEAD_RELAY_TOKEN \
             SMTP_URL SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS; do
             if [ -z "${!name}" ]; then unset "$name"; fi
           done

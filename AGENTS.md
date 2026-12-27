@@ -63,6 +63,11 @@ their own verified domain, or with a new Resend account
 with. Leave `site` out for an email-only paper; the email then carries no
 pictures, which is fine. `length` is a guide the checks do not enforce.
 
+If the publisher was given a **relay token** by whoever shared Masthead with
+them, they need no mail account: leave the `email` block out and set the token
+as `MASTHEAD_RELAY_TOKEN` in the environment where `send` runs. It mails only
+the address it was issued for, once a day. Ask them for it; it is a secret.
+
 Write the file yourself. (`init <dir> "a sentence"` does the same with the
 built-in editor; you do not need it.) Run `bunx github:Yokanater/masthead
 validate my-paper` straight away: it checks the settings before any edition
@@ -122,8 +127,8 @@ their machine, let GitHub build it instead: see step 4.
 
 If you cannot keep a server running, build and open or screenshot the files.
 A site served under a path needs `--base /that-path/`. The dry run prints where
-it wrote the email as `.html` and `.txt`. Real sending needs `SMTP_URL` or
-`RESEND_API_KEY` in the environment; the email only shows images and links back
+it wrote the email as `.html` and `.txt`. Real sending needs `MASTHEAD_RELAY_TOKEN`,
+`RESEND_API_KEY` or `SMTP_URL` in the environment; the email only shows images and links back
 to the site when `email.site` is set.
 
 Show the publisher the preview and ask what to change. Their feedback usually

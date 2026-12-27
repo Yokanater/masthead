@@ -63,10 +63,53 @@ export function resend(env: Env, request: typeof fetch = fetch) {
   } satisfies Transport
 }
 
+/** Where a relay token points and who it mails. The relay checks the signature. */
+export function ticket(token?: string) {
+  try {
+    const { u, e } = JSON.parse(
+      Buffer.from(token!.split('.')[0], 'base64url').toString(),
+    )
+    if (typeof u === 'string' && typeof e === 'string') return { url: u, to: e }
+  } catch {}
+}
+
+/**
+ * A Masthead relay sends through its host's mail account. The token names the
+ * relay and the one reader it may mail, so `to` and the sender's address are
+ * the relay's to decide; the paper only supplies its name.
+ */
+export function relay(env: Env, request: typeof fetch = fetch) {
+  const token = env.MASTHEAD_RELAY_TOKEN
+  const target = ticket(token)
+  if (!target)
+    throw Error('Set MASTHEAD_RELAY_TOKEN to the token you were given')
+  return {
+    async send({ from, subject, html, text }: Message) {
+      const response = await request(env.MASTHEAD_RELAY_URL || target.url, {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: from.replace(/<[^>]*>/g, '').trim(),
+          subject,
+          html,
+          text,
+        }),
+      })
+      if (response.ok) return
+      const { error } = await response.json().catch(() => ({}))
+      throw Error(`Relay ${response.status}: ${error ?? 'no reason given'}`)
+    },
+  } satisfies Transport
+}
+
 /** Add a provider here: `transports.mine = (env) => ({ send })`. */
 export const transports: Record<string, (env: Env) => Transport> = {
   smtp,
   resend,
+  relay,
 }
 
 /** MASTHEAD_EMAIL_TRANSPORT, then `email.transport`, then whichever has credentials. */
@@ -78,10 +121,12 @@ export function pick(env: Env, configured?: string, available = transports) {
       ? 'resend'
       : env.SMTP_URL || env.SMTP_HOST
         ? 'smtp'
-        : undefined)
+        : env.MASTHEAD_RELAY_TOKEN
+          ? 'relay'
+          : undefined)
   if (!name)
     throw Error(
-      'No mail transport. Set RESEND_API_KEY, or SMTP_URL (or SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS).',
+      'No mail transport. Set MASTHEAD_RELAY_TOKEN, RESEND_API_KEY, or SMTP_URL (or SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS).',
     )
   if (!Object.hasOwn(available, name))
     throw Error(
