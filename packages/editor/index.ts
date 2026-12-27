@@ -12,7 +12,7 @@ import { draft, edit, prompt, span, text, type Every, type Send } from './edit'
 
 export const DEFAULT_MODEL = 'claude-opus-5-6'
 const usage =
-  'bun masthead edit [directory] [--date YYYY-MM-DD] [--force] [--length brief|standard|long|<words>] [--agent claude|api] [--model <id>]'
+  'masthead edit [directory] [--date YYYY-MM-DD] [--force] [--length brief|standard|long|<words>] [--agent claude|api] [--model <id>]'
 
 /** loadPaper, but a paper with no editions yet is fine: the editor writes the first. */
 export function load(dir: string): Paper {
@@ -231,7 +231,7 @@ Reply with a single JSON object and nothing else:
         await writeFile(file, stringify(paper, { lineWidth: 80 }))
         log(`\nCreated ${file}\n\n${readFileSync(file, 'utf8')}`)
         log(
-          `Edit that file to change anything. Then write the first edition:\n  bun masthead edit ${directory}`,
+          `Edit that file to change anything. Then write the first edition:\n  masthead edit ${directory}`,
         )
         return 0
       } catch (error) {
@@ -303,7 +303,7 @@ export function assignment(
 
 ${system}
 
-When the file is written, run \`bun masthead validate ${directory}\` from the Masthead checkout and fix anything it reports. Use your own web search and page-reading tools for the research, and cite only pages you actually opened.`)
+When the file is written, run the \`validate\` command on ${directory}, the same way you ran \`assignment\`, and fix anything it reports. Use your own web search and page-reading tools for the research, and cite only pages you actually opened.`)
     return 0
   } catch (error) {
     return fail(error)

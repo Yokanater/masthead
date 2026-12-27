@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { loadPaper } from '@masthead/core/load'
 import { render } from './render'
@@ -18,11 +18,11 @@ export {
   type Transport,
 } from './transports'
 
-const usage = `bun masthead send [directory] [flags]
+const usage = `masthead send [directory] [flags]
 
   --date YYYY-MM-DD  edition to send (default: the latest)
   --dry-run          write the .html and .txt and send nothing
-  --out <directory>  where --dry-run writes (default: the system temp directory)
+  --out <directory>  where --dry-run writes (default: a folder per paper in the system temp directory)
   --to <address>     send a test to this address only; not recorded
   --force            send again to readers who already have this edition
 
@@ -106,7 +106,11 @@ export async function run(
     if (invalid) throw Error(`Not an email address: ${invalid}`)
 
     if (flags['dry-run']) {
-      const out = resolve(flags.out ?? join(tmpdir(), 'masthead-email'))
+      // One folder per paper, so two papers' previews never overwrite each other.
+      const out = resolve(
+        flags.out ??
+          join(tmpdir(), 'masthead-email', basename(resolve(directory))),
+      )
       const mail = compose(readers[0] ?? 'reader@example.com')
       await mkdir(out, { recursive: true })
       for (const [extension, content] of [

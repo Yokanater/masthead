@@ -18,6 +18,7 @@ my-paper/
   editions/2027-01-04.json  one file per edition, written by you
   images/                 optional pictures the editions use
   editor.md               optional: the publisher's own editorial rules
+  notes/2027-01-04.md     what you left out and why; never published
 ```
 
 Do not clone this repository. Every command runs straight from GitHub with
@@ -55,6 +56,12 @@ email: # only if they want it by email
   to: [reader@example.com]
   site: https://paper.example.com # where the site is published, if it is
 ```
+
+`from` must be an address the publisher's mail provider lets them send from:
+their own verified domain, or with a new Resend account
+`onboarding@resend.dev`, which delivers only to the address they signed up
+with. Leave `site` out for an email-only paper; the email then carries no
+pictures, which is fine. `length` is a guide the checks do not enforce.
 
 Write the file yourself. (`init <dir> "a sentence"` does the same with the
 built-in editor; you do not need it.) Run `bunx github:Yokanater/masthead
@@ -129,12 +136,13 @@ belongs in `brief` (what to cover), `editor.md` (how to cover it; copy
 A newspaper comes out on schedule. Offer the publisher one of these:
 
 - **You, on a schedule.** If you can run scheduled tasks, schedule yourself to
-  repeat step 2, then build and publish. Run daily whatever the pace:
-  `assignment` tells you when nothing is due.
+  repeat step 2, then `send` (and build and publish, if there is a website).
+  Run daily whatever the pace: `assignment` tells you when nothing is due.
 - **GitHub builds and sends it.** Put the paper in its own repository and copy
   [this workflow](https://raw.githubusercontent.com/Yokanater/masthead/main/deploy/github-actions/newspaper.yml) to
   `.github/workflows/newspaper.yml`; its header says what to set. Each push of
-  a new edition then publishes the site on GitHub Pages and sends the email,
+  a new edition then publishes the site on GitHub Pages and sends the email
+  (either can be switched off),
   and nothing is built on the publisher's machine. An edition still has to be
   written each time, by you or by the built-in editor.
   [docs/self-hosting.md](https://github.com/Yokanater/masthead/blob/main/docs/self-hosting.md) has recipes for Cloudflare

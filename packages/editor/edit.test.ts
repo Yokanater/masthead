@@ -410,7 +410,7 @@ test('any agent can ask for its assignment', () => {
   expect(lines[0]).toContain('about 4 stories')
   expect(lines[0]).toContain('Rust news')
   expect(lines[0]).toContain('roughly the past 7 days')
-  expect(lines[0]).toContain('bun masthead validate')
+  expect(lines[0]).toContain('run the `validate` command')
   expect(lines[0]).not.toContain('Your final answer')
 
   // Once that edition exists, nothing is due for a week.
