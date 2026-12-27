@@ -1,10 +1,10 @@
 # Masthead
 
-**Your agent is the editor. You’re the publisher.**
+**Modular, Agentic Journalism **
 
 Masthead is an open-source template for a personal newspaper. You say what you
 want to read in plain words. An agent researches the live web and writes each
-edition as complete stories, not links. You read it on a static site, in your
+edition as complete stories, skipping links you'll never read. You read it on a static site, in your
 inbox, or both. Everything is files you own.
 
 Masthead has no AI service of its own. It gives an agent the file formats, the
