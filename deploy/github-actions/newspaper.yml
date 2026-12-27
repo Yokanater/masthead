@@ -3,7 +3,7 @@
 # Copy this file to .github/workflows/newspaper.yml in YOUR PAPER REPO: a repo
 # with newspaper.yaml, editions/ and images/ at its root. Then:
 #
-#   1. Set MASTHEAD_REPO below to the Masthead repository you build with (upstream or your fork).
+#   1. Leave MASTHEAD_REPO below as it is, or point it at your fork.
 #   2. Settings -> Pages -> Source: "GitHub Actions".
 #   3. Settings -> Secrets and variables -> Actions: add the secrets and
 #      variables listed in the table below. All are optional; add what you use.
@@ -58,7 +58,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MASTHEAD_REPO: OWNER/masthead # <- change me
+  MASTHEAD_REPO: Yokanater/masthead # or your fork
   MASTHEAD_REF: main # a branch, tag or commit; pin a tag for stability
   TZ: ${{ vars.MASTHEAD_TZ || 'UTC' }}
 

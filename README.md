@@ -25,20 +25,25 @@ offers to keep it on a schedule. [AGENTS.md](AGENTS.md) is the guide it follows.
 
 ## Or run it yourself
 
-With [Bun](https://bun.sh) and Node 22.12 or newer:
+With [Bun](https://bun.sh), and nothing to clone or install:
 
 ```sh
-git clone https://github.com/Yokanater/masthead && cd masthead && bun install
+alias masthead='bunx github:Yokanater/masthead'
 
-bun masthead init my-paper "sports meets tech, led by what AI labs are doing"
-bun masthead edit my-paper            # research the web, write the edition
-bun masthead dev my-paper             # read it at localhost:4321
-bun masthead send my-paper --dry-run  # render the email to a file
+masthead init my-paper "sports meets tech, led by what AI labs are doing"
+masthead edit my-paper            # research the web, write the edition
+masthead send my-paper --dry-run  # render the email to a file
+masthead dev my-paper             # read it at localhost:4321
 ```
+
+The command is one small file. Only `dev` and `build` need the site builder,
+which is installed once into `~/.cache/masthead` the first time you use them
+(about 220 MB, plus Node 22.12 or newer). To work on Masthead itself, clone the
+repository, run `bun install` and use `bun masthead` in place of `masthead`.
 
 `init` with a sentence and `edit` use the built-in editor, which runs on Claude
 through Claude Code if you are signed in, or the Claude API with
-`ANTHROPIC_API_KEY`. `bun masthead init my-paper` with no sentence copies the
+`ANTHROPIC_API_KEY`. `masthead init my-paper` with no sentence copies the
 sample paper, **The Signal**, so you can try the reader with no agent at all.
 
 | Command                     | What it does                                              |
@@ -129,7 +134,7 @@ design:
 
 [examples/designs](examples/designs) has seven complete looks to copy from, from a broadsheet to a terminal.
 
-`bun masthead build my-paper --outDir ./site` writes a static site you can serve
+`masthead build my-paper --outDir ./site` writes a static site you can serve
 from any host; add `--base /my-paper/` when it lives under a sub-path. The
 [self-hosting guide](docs/self-hosting.md) and the recipes in [deploy/](deploy)
 cover GitHub Pages on a schedule, Cloudflare Pages, Netlify, Docker and a VPS

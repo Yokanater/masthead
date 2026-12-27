@@ -20,8 +20,17 @@ my-paper/
   editor.md               optional: the publisher's own editorial rules
 ```
 
-Run every `bun masthead` command from the root of this checkout and pass the
-paper's folder. Setup is `bun install` (Bun, plus Node 22.12 or newer).
+Do not clone this repository. Every command runs straight from GitHub with
+[Bun](https://bun.sh), and you pass it the paper's folder:
+
+```sh
+bunx github:Yokanater/masthead <command> my-paper
+```
+
+The command is one small file, a few MB in Bun's cache; nothing is installed
+into the paper or the publisher's projects. Install Bun first if it is missing
+(`curl -fsSL https://bun.sh/install | bash`). Only `dev` and `build` need more:
+see step 3.
 
 ## 1. Set up the paper
 
@@ -47,21 +56,23 @@ email: # only if they want it by email
   site: https://paper.example.com # where the site is published, if it is
 ```
 
-Write the file yourself. (`bun masthead init <dir> "a sentence"` does the same
-with the built-in editor; you do not need it.) Run `bun masthead validate
-my-paper` straight away: it checks the settings before any edition exists.
+Write the file yourself. (`init <dir> "a sentence"` does the same with the
+built-in editor; you do not need it.) Run `bunx github:Yokanater/masthead
+validate my-paper` straight away: it checks the settings before any edition
+exists.
 
 Expand their sentence into a brief that keeps their emphasis and invents no
-interests. `bun masthead schema config` prints every field. If they describe a
-look ("dark, monospace, dense"), write a `design` block; the README lists the
-choices and [examples/designs](examples/designs) has complete ones to adapt.
+interests. The `schema config` command prints every field. If they describe a
+look ("dark, monospace, dense"), write a `design` block; the
+[README](https://github.com/Yokanater/masthead/blob/main/README.md) lists the choices and
+[examples/designs](https://github.com/Yokanater/masthead/tree/main/examples/designs) has complete ones to adapt.
 Whatever `design` sets overrides the theme. Only named choices and six-digit
 hex colours are accepted, never CSS.
 
 ## 2. Write an edition
 
 ```sh
-bun masthead assignment my-paper
+bunx github:Yokanater/masthead assignment my-paper
 ```
 
 This prints your assignment: the editorial standards, the dates to cover, the
@@ -74,7 +85,7 @@ Do the research with your own web search and page-reading tools, write the
 file, then:
 
 ```sh
-bun masthead validate my-paper   # fix whatever it reports, and run it again
+bunx github:Yokanater/masthead validate my-paper   # fix what it reports, run it again
 ```
 
 The standards that matter most:
@@ -91,10 +102,16 @@ The standards that matter most:
 ## 3. Show it
 
 ```sh
-bun masthead dev my-paper                      # preview at localhost:4321
-bun masthead build my-paper --outDir ./site    # static files for any host
-bun masthead send my-paper --dry-run           # render the email, send nothing
+bunx github:Yokanater/masthead send my-paper --dry-run           # render the email, send nothing
+bunx github:Yokanater/masthead build my-paper --outDir ./site    # static files for any host
+bunx github:Yokanater/masthead dev my-paper                      # preview at localhost:4321
 ```
+
+The dry run is the cheap way to show an edition: it needs nothing extra. `build`
+and `dev` need the site builder, which is installed once into
+`~/.cache/masthead` on first use (about 220 MB, and Node 22.12 or newer). Tell
+the publisher before the first one. If they want a website but nothing large on
+their machine, let GitHub build it instead: see step 4.
 
 If you cannot keep a server running, build and open or screenshot the files.
 A site served under a path needs `--base /that-path/`. The dry run prints where
@@ -104,8 +121,8 @@ to the site when `email.site` is set.
 
 Show the publisher the preview and ask what to change. Their feedback usually
 belongs in `brief` (what to cover), `editor.md` (how to cover it; copy
-[packages/editor/editor.md](packages/editor/editor.md) into the paper and edit
-it) or `design` (how it looks).
+[the default](https://raw.githubusercontent.com/Yokanater/masthead/main/packages/editor/editor.md) into the paper and edit it) or
+`design` (how it looks).
 
 ## 4. Keep it running
 
@@ -114,13 +131,17 @@ A newspaper comes out on schedule. Offer the publisher one of these:
 - **You, on a schedule.** If you can run scheduled tasks, schedule yourself to
   repeat step 2, then build and publish. Run daily whatever the pace:
   `assignment` tells you when nothing is due.
-- **A host's scheduler.** [docs/self-hosting.md](docs/self-hosting.md) and
-  [deploy/](deploy) have recipes for GitHub Pages, Cloudflare Pages, Netlify,
-  Docker and cron. These build, publish and send; an edition still has to be
-  written by an agent each time.
-- **The built-in editor.** `bun masthead edit my-paper` writes the edition
-  with Claude, through Claude Code or an `ANTHROPIC_API_KEY`. It suits
-  unattended servers. [docs/editor.md](docs/editor.md) explains it.
+- **GitHub builds and sends it.** Put the paper in its own repository and copy
+  [this workflow](https://raw.githubusercontent.com/Yokanater/masthead/main/deploy/github-actions/newspaper.yml) to
+  `.github/workflows/newspaper.yml`; its header says what to set. Each push of
+  a new edition then publishes the site on GitHub Pages and sends the email,
+  and nothing is built on the publisher's machine. An edition still has to be
+  written each time, by you or by the built-in editor.
+  [docs/self-hosting.md](https://github.com/Yokanater/masthead/blob/main/docs/self-hosting.md) has recipes for Cloudflare
+  Pages, Netlify, Docker and cron too.
+- **The built-in editor.** The `edit` command writes the edition with Claude,
+  through Claude Code or an `ANTHROPIC_API_KEY`. It suits unattended servers.
+  [docs/editor.md](https://github.com/Yokanater/masthead/blob/main/docs/editor.md) explains it.
 
 ## Rules
 
@@ -131,5 +152,6 @@ A newspaper comes out on schedule. Offer the publisher one of these:
 - Everything in a built site is public, including every past edition. Keep
   private material out of editions.
 - Never replace or delete an existing edition unless asked.
-- Change this repository's code only if the publisher wants a feature it lacks;
-  a paper needs none. After code changes run `bun test` and `bun run check`.
+- A paper needs no change to Masthead's code. If the publisher wants a feature
+  it lacks, clone the repository, run `bun install`, and after changes run
+  `bun run bundle`, `bun test` and `bun run check`.
