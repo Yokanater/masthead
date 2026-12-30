@@ -5,8 +5,8 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import X from '@lucide/svelte/icons/x'
   import Check from '@lucide/svelte/icons/check'
-  import type { Paper, Edition } from '@masthead/core'
-  import { minutes, plain, inline } from '@masthead/core/text'
+  import type { Paper, Edition } from '@gazette/core'
+  import { minutes, plain, inline } from '@gazette/core/text'
 
   const themes = ['print', 'midnight', 'compact'] as const
   // Works whether or not the host adds a trailing slash to a sub-path.
@@ -22,7 +22,7 @@
     query = $state('')
   let theme = $derived<Theme>(config.theme),
     saved = $state<string[]>([])
-  const key = $derived('masthead/' + config.name)
+  const key = $derived('gazette/' + config.name)
   function persist(field: string, value: string) {
     try {
       localStorage.setItem(key + field, value)

@@ -1,5 +1,5 @@
 {
-  "name": "@masthead/core",
+  "name": "@gazette/core",
   "type": "module",
   "exports": {
     ".": "./index.ts",

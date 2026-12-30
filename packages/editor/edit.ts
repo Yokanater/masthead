@@ -2,7 +2,7 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
 // Imported as text so the bundled command carries it.
 import instructions from './editor.md' with { type: 'text' }
-import { edition, type Edition, type Paper } from '@masthead/core'
+import { edition, type Edition, type Paper } from '@gazette/core'
 
 export type Message = Anthropic.Beta.BetaMessage
 export type MessageParam = Anthropic.Beta.BetaMessageParam

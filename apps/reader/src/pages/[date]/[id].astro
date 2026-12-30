@@ -1,10 +1,10 @@
 ---
-import { loadPaper } from '@masthead/core/load'
-import type { Edition, Paper } from '@masthead/core'
+import { loadPaper } from '@gazette/core/load'
+import type { Edition, Paper } from '@gazette/core'
 import Shell from '../../Shell.astro'
 import Rich from '../../Rich.astro'
 import Body from '../../Body.astro'
-import { minutes } from '@masthead/core/text'
+import { minutes } from '@gazette/core/text'
 declare const __PAPER__: string
 
 // Every story is its own page: /2026-12-16/earthrise/
@@ -36,7 +36,7 @@ const read = minutes(story)
 const previous = edition.articles[index - 1]
 const next = edition.articles[index + 1]
 const saved = {
-  store: 'masthead/' + config.name + '/saved',
+  store: 'gazette/' + config.name + '/saved',
   key: edition.date + '/' + story.id,
 }
 ---

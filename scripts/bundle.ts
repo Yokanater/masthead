@@ -1,4 +1,4 @@
-// Packs the command into bin/masthead.js, so `bunx github:Yokanater/masthead`
+// Packs the command into bin/gazette.js, so `bunx github:Yokanater/gazette`
 // runs without installing anything. Run `bun run bundle` after changing code.
 import { Glob } from 'bun'
 import { join, resolve } from 'node:path'
@@ -24,7 +24,7 @@ if (import.meta.main) {
     banner: `#!/usr/bin/env bun\n// sources: ${await sources()}`,
   })
   if (!result.success) throw new AggregateError(result.logs)
-  const out = join(root, 'bin/masthead.js')
+  const out = join(root, 'bin/gazette.js')
   await Bun.write(out, await result.outputs[0].text())
   console.log(`Wrote ${out}, ${(Bun.file(out).size / 1e6).toFixed(1)} MB`)
 }

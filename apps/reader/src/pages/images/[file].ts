@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { loadPaper } from '@masthead/core/load'
+import { loadPaper } from '@gazette/core/load'
 declare const __PAPER__: string
 export function getStaticPaths() {
   const files = new Set(

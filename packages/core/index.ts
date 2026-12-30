@@ -60,7 +60,7 @@ export const config = z.strictObject({
   brief: z.string().trim().optional(),
   accent: hex.optional(),
   design: design.optional(),
-  // The built-in editor, `masthead edit`.
+  // The built-in editor, `gazette edit`.
   editor: z
     .strictObject({
       agent: z.enum(['claude', 'api']).optional(),
@@ -86,7 +86,7 @@ export const config = z.strictObject({
       language: z.string().trim().min(1).optional(),
     })
     .optional(),
-  // Delivery by `masthead send`. Secrets stay in the environment.
+  // Delivery by `gazette send`. Secrets stay in the environment.
   email: z
     .strictObject({
       from: z.string().trim().min(1).optional(),

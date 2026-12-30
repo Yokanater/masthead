@@ -1,5 +1,5 @@
 import { resolve, join } from 'node:path'
-import { loadPaper } from '@masthead/core/load'
+import { loadPaper } from '@gazette/core/load'
 import { mkdir, cp } from 'node:fs/promises'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -21,7 +21,7 @@ const astro = (home: string) =>
 async function site() {
   if (astro(root)) return root
   const cache = join(
-    process.env.MASTHEAD_CACHE ?? join(homedir(), '.cache/masthead'),
+    process.env.GAZETTE_CACHE ?? join(homedir(), '.cache/gazette'),
     'site',
   )
   const wanted = readFileSync(join(root, 'apps/reader/package.json'), 'utf8')
@@ -55,7 +55,7 @@ const sample = join(root, 'examples/signal')
 const dir = resolve(folder ?? sample)
 if (command === 'init' && folder && args[0] && !args[0].startsWith('--')) {
   // A paper described in plain words: the agent writes newspaper.yaml.
-  const { start } = await import('@masthead/editor')
+  const { start } = await import('@gazette/editor')
   process.exitCode = await start(dir, args[0], args.slice(1))
 } else if (command === 'init' && folder) {
   await mkdir(dir)
@@ -63,7 +63,7 @@ if (command === 'init' && folder && args[0] && !args[0].startsWith('--')) {
   console.log('Created', dir)
 } else if (['validate', 'dev', 'build'].includes(command)) {
   // A new paper has no editions yet; its settings can still be checked.
-  const { load } = await import('@masthead/editor')
+  const { load } = await import('@gazette/editor')
   const paper = command === 'validate' ? load(dir) : loadPaper(dir)
   console.log(
     command === 'validate'
@@ -87,11 +87,11 @@ if (command === 'init' && folder && args[0] && !args[0].startsWith('--')) {
   }
 } else if (command === 'assignment') {
   // What an outside agent needs to write the next edition itself.
-  const { assignment } = await import('@masthead/editor')
+  const { assignment } = await import('@gazette/editor')
   process.exitCode = assignment(dir, args)
 } else if (command === 'schema') {
   // The file formats as JSON Schema, for agents and editors.
-  const { schema } = await import('@masthead/core')
+  const { schema } = await import('@gazette/core')
   console.log(
     JSON.stringify(
       schema(folder === 'edition' ? 'edition' : 'config'),
@@ -104,11 +104,11 @@ if (command === 'init' && folder && args[0] && !args[0].startsWith('--')) {
   // Two literal imports, so the bundler can see both.
   const { run } =
     command === 'edit'
-      ? await import('@masthead/editor')
-      : await import('@masthead/email')
+      ? await import('@gazette/editor')
+      : await import('@gazette/email')
   process.exitCode = (await run(dir, args)) ?? 0
 } else {
-  console.log(`masthead <command> [directory]
+  console.log(`gazette <command> [directory]
 
   init <directory> ["what you want to read"]   start a paper, by hand or from a sentence
   assignment   print what the next edition should cover, for your own agent to write

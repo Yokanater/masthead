@@ -3,29 +3,29 @@
 # Copy this file to .github/workflows/newspaper.yml in YOUR PAPER REPO: a repo
 # with newspaper.yaml, editions/ and images/ at its root. Then:
 #
-#   1. Leave MASTHEAD_REPO below as it is, or point it at your fork.
+#   1. Leave GAZETTE_REPO below as it is, or point it at your fork.
 #   2. Settings -> Pages -> Source: "GitHub Actions".
 #   3. Settings -> Secrets and variables -> Actions: add the secrets and
 #      variables listed in the table below. All are optional; add what you use.
 #
 #   Secrets                          Used by
 #   ANTHROPIC_API_KEY                edit
-#   MASTHEAD_RELAY_TOKEN             send, via a Masthead relay (no mail account needed)
+#   GAZETTE_RELAY_TOKEN             send, via a Gazette relay (no mail account needed)
 #   RESEND_API_KEY                   send, via Resend
 #   SMTP_URL                         send, via SMTP (or SMTP_HOST/PORT/USER/PASS)
-#   MASTHEAD_EMAIL_FROM, MASTHEAD_EMAIL_TO   send (or set email.from / email.to in newspaper.yaml)
+#   GAZETTE_EMAIL_FROM, GAZETTE_EMAIL_TO   send (or set email.from / email.to in newspaper.yaml)
 #
 #   Variables                        Meaning (default)
-#   MASTHEAD_EDIT    true|false          run the built-in editor on the schedule (true)
-#   MASTHEAD_SEND    true|false          email the edition on the schedule (true)
-#   MASTHEAD_PAGES   true|false          deploy to GitHub Pages (true)
-#   MASTHEAD_TZ      e.g. Europe/Paris   timezone that decides "today" (UTC)
-#   MASTHEAD_SITE_URL                    public URL for links in the email
+#   GAZETTE_EDIT    true|false          run the built-in editor on the schedule (true)
+#   GAZETTE_SEND    true|false          email the edition on the schedule (true)
+#   GAZETTE_PAGES   true|false          deploy to GitHub Pages (true)
+#   GAZETTE_TZ      e.g. Europe/Paris   timezone that decides "today" (UTC)
+#   GAZETTE_SITE_URL                    public URL for links in the email
 #                                    (the Pages URL, when Pages is on)
 #
-# Writing editions by hand? Set MASTHEAD_EDIT=false: pushing to editions/ rebuilds
+# Writing editions by hand? Set GAZETTE_EDIT=false: pushing to editions/ rebuilds
 # the site, and the schedule emails the edition dated today, if there is one.
-# No email? Set MASTHEAD_SEND=false.
+# No email? Set GAZETTE_SEND=false.
 
 name: Newspaper
 
@@ -59,9 +59,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MASTHEAD_REPO: Yokanater/masthead # or your fork
-  MASTHEAD_REF: main # a branch, tag or commit; pin a tag for stability
-  TZ: ${{ vars.MASTHEAD_TZ || 'UTC' }}
+  GAZETTE_REPO: Yokanater/gazette # or your fork
+  GAZETTE_REF: main # a branch, tag or commit; pin a tag for stability
+  TZ: ${{ vars.GAZETTE_TZ || 'UTC' }}
 
 jobs:
   publish:
@@ -77,11 +77,11 @@ jobs:
           path: paper
           ref: ${{ github.ref_name }}
 
-      - name: Check out Masthead
+      - name: Check out Gazette
         uses: actions/checkout@v4
         with:
-          repository: ${{ env.MASTHEAD_REPO }}
-          ref: ${{ env.MASTHEAD_REF }}
+          repository: ${{ env.GAZETTE_REPO }}
+          ref: ${{ env.GAZETTE_REF }}
           path: news
 
       - uses: oven-sh/setup-bun@v2
@@ -89,7 +89,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install Masthead
+      - name: Install Gazette
         working-directory: news
         run: bun install --frozen-lockfile
 
@@ -101,8 +101,8 @@ jobs:
           INPUT_EDIT: ${{ inputs.edit }}
           INPUT_SEND: ${{ inputs.send }}
           INPUT_DATE: ${{ inputs.date }}
-          VAR_EDIT: ${{ vars.MASTHEAD_EDIT || 'true' }}
-          VAR_SEND: ${{ vars.MASTHEAD_SEND || 'true' }}
+          VAR_EDIT: ${{ vars.GAZETTE_EDIT || 'true' }}
+          VAR_SEND: ${{ vars.GAZETTE_SEND || 'true' }}
         run: |
           date="${INPUT_DATE:-$(date +%F)}"
           case "$EVENT" in
@@ -122,11 +122,11 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           DATE: ${{ steps.plan.outputs.date }}
-        run: bun masthead edit "$GITHUB_WORKSPACE/paper" --date "$DATE"
+        run: bun gazette edit "$GITHUB_WORKSPACE/paper" --date "$DATE"
 
       - name: Validate
         working-directory: news
-        run: bun masthead validate "$GITHUB_WORKSPACE/paper"
+        run: bun gazette validate "$GITHUB_WORKSPACE/paper"
 
       - name: Commit the edition
         working-directory: paper
@@ -144,7 +144,7 @@ jobs:
 
       - name: Find the Pages base path
         id: pages
-        if: vars.MASTHEAD_PAGES != 'false'
+        if: vars.GAZETTE_PAGES != 'false'
         uses: actions/configure-pages@v5
 
       # Project sites live under /<repo>/, so the build needs that as its base.
@@ -154,18 +154,18 @@ jobs:
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
-          bun masthead build "$GITHUB_WORKSPACE/paper" \
+          bun gazette build "$GITHUB_WORKSPACE/paper" \
             --base "${BASE_PATH%/}/" --outDir "$GITHUB_WORKSPACE/site"
 
       - name: Upload the site
-        if: vars.MASTHEAD_PAGES != 'false'
+        if: vars.GAZETTE_PAGES != 'false'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
     needs: publish
-    if: vars.MASTHEAD_PAGES != 'false'
+    if: vars.GAZETTE_PAGES != 'false'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -192,11 +192,11 @@ jobs:
           ref: ${{ github.ref_name }} # the branch tip, including today's commit
       - uses: actions/checkout@v4
         with:
-          repository: ${{ env.MASTHEAD_REPO }}
-          ref: ${{ env.MASTHEAD_REF }}
+          repository: ${{ env.GAZETTE_REPO }}
+          ref: ${{ env.GAZETTE_REF }}
           path: news
       - uses: oven-sh/setup-bun@v2
-      - name: Install Masthead
+      - name: Install Gazette
         working-directory: news
         run: bun install --frozen-lockfile
 
@@ -204,11 +204,11 @@ jobs:
         working-directory: news
         env:
           DATE: ${{ needs.publish.outputs.date }}
-          MASTHEAD_SITE_URL: ${{ vars.MASTHEAD_SITE_URL || needs.deploy.outputs.url }}
-          MASTHEAD_EMAIL_FROM: ${{ secrets.MASTHEAD_EMAIL_FROM }}
-          MASTHEAD_EMAIL_TO: ${{ secrets.MASTHEAD_EMAIL_TO }}
+          GAZETTE_SITE_URL: ${{ vars.GAZETTE_SITE_URL || needs.deploy.outputs.url }}
+          GAZETTE_EMAIL_FROM: ${{ secrets.GAZETTE_EMAIL_FROM }}
+          GAZETTE_EMAIL_TO: ${{ secrets.GAZETTE_EMAIL_TO }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          MASTHEAD_RELAY_TOKEN: ${{ secrets.MASTHEAD_RELAY_TOKEN }}
+          GAZETTE_RELAY_TOKEN: ${{ secrets.GAZETTE_RELAY_TOKEN }}
           SMTP_URL: ${{ secrets.SMTP_URL }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -220,8 +220,8 @@ jobs:
             exit 0
           fi
           # Unset secrets arrive as empty strings; drop them so defaults apply.
-          for name in MASTHEAD_SITE_URL MASTHEAD_EMAIL_FROM MASTHEAD_EMAIL_TO RESEND_API_KEY \
-            MASTHEAD_RELAY_TOKEN \
+          for name in GAZETTE_SITE_URL GAZETTE_EMAIL_FROM GAZETTE_EMAIL_TO RESEND_API_KEY \
+            GAZETTE_RELAY_TOKEN \
             SMTP_URL SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS; do
             if [ -z "${!name}" ]; then unset "$name"; fi
           done
@@ -229,7 +229,7 @@ jobs:
           if [ ! -f "$GITHUB_WORKSPACE/paper/editions/$DATE.json" ]; then
             echo "No edition for $DATE."; exit 0
           fi
-          bun masthead send "$GITHUB_WORKSPACE/paper" --date "$DATE"
+          bun gazette send "$GITHUB_WORKSPACE/paper" --date "$DATE"
 
       # sent.json records who has each edition (hashed), so re-runs never send twice.
       - name: Commit the send log

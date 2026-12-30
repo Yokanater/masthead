@@ -1,19 +1,19 @@
 {
-  "name": "masthead",
+  "name": "gazette",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "bin": {
-    "masthead": "bin/masthead.js"
+    "gazette": "bin/gazette.js"
   },
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "dev": "bun masthead dev",
-    "build": "bun masthead build",
-    "masthead": "bun packages/cli/index.ts",
+    "dev": "bun gazette dev",
+    "build": "bun gazette build",
+    "gazette": "bun packages/cli/index.ts",
     "test": "bun test",
     "check": "tsc --noEmit",
     "bundle": "bun scripts/bundle.ts"

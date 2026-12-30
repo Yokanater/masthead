@@ -1,6 +1,6 @@
 # How the editor works
 
-`bun masthead edit my-paper` turns your brief into a finished edition. An agent
+`bun gazette edit my-paper` turns your brief into a finished edition. An agent
 does the reporting; plain code decides what is allowed onto the page.
 
 ## The loop
@@ -71,7 +71,7 @@ gets written to disk. Those stay in code.
 ## Start from a sentence
 
 ```sh
-bun masthead init my-paper "an intersection of sports and tech with a focus on what ai labs are doing"
+bun gazette init my-paper "an intersection of sports and tech with a focus on what ai labs are doing"
 ```
 
 The agent names the paper, expands your sentence into a full `brief`, and picks
@@ -82,7 +82,7 @@ freely; `brief` stays plain words and you can rewrite it at any time.
 ## How often it comes out
 
 `editor.every` is `day` (the default), `weekday`, `week`, `month`, a number of
-days, or a list of weekdays such as `[mon, thu]`. `bun masthead edit` does nothing, and exits successfully, until the
+days, or a list of weekdays such as `[mon, thu]`. `bun gazette edit` does nothing, and exits successfully, until the
 next edition is due, so a scheduler can run it every day whatever the pace.
 The agent is told the period to cover: everything since the last edition.
 `--force` writes an edition now.
@@ -124,22 +124,22 @@ editor:
 ## Flags
 
 ```sh
-bun masthead edit my-paper                    # today's edition, if one is due
-bun masthead edit my-paper --date 2027-01-04  # a specific day
-bun masthead edit my-paper --force            # write now: not due yet, or replacing
-bun masthead edit my-paper --length brief     # shorter articles, this run only
-bun masthead edit my-paper --agent api --model claude-opus-5-6
+bun gazette edit my-paper                    # today's edition, if one is due
+bun gazette edit my-paper --date 2027-01-04  # a specific day
+bun gazette edit my-paper --force            # write now: not due yet, or replacing
+bun gazette edit my-paper --length brief     # shorter articles, this run only
+bun gazette edit my-paper --agent api --model claude-opus-5-6
 ```
 
 ## Bring your own agent
 
 The built-in editor is optional. Any agent that can search the web and write a
 file can edit your paper, and for most people that is the simplest way to run
-Masthead: point the agent at [AGENTS.md](../AGENTS.md).
+Gazette: point the agent at [AGENTS.md](../AGENTS.md).
 
 ```sh
-bun masthead assignment my-paper   # prints what to cover and the file to write
-bun masthead validate my-paper     # checks what the agent wrote
+bun gazette assignment my-paper   # prints what to cover and the file to write
+bun gazette validate my-paper     # checks what the agent wrote
 ```
 
 `assignment` gives an outside agent the same instructions, period, brief and

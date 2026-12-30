@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gazette — Make your own newspaper</title>
+    <meta
+      name="description"
+      content="Choose your beat and publishing schedule. Set up an open-source newspaper with your own AI editor."
+    />
+    <style>
+      @font-face {
+        font-family: Flag;
+        src: url(/flag.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f7f2;
+        color: #182926;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      header,
+      main,
+      footer {
+        width: min(1120px, 90%);
+        margin: auto;
+      }
+      header,
+      nav,
+      footer,
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      header {
+        padding: 24px 0;
+        border-bottom: 1px solid #bcc8bf;
+      }
+      .logo {
+        font:
+          46px/1 Flag,
+          Georgia,
+          serif;
+        letter-spacing: -2px;
+      }
+      nav,
+      footer {
+        font-size: 14px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8%;
+        align-items: center;
+        padding: 70px 0 90px;
+      }
+      h1 {
+        font:
+          normal clamp(50px, 5.2vw, 78px)/0.99 Georgia,
+          serif;
+        letter-spacing: -0.055em;
+        margin: 0 0 22px;
+      }
+      p {
+        color: #475c57;
+        margin: 0 0 28px;
+        max-width: 46ch;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 17px;
+        flex: 1;
+      }
+      input,
+      textarea,
+      select,
+      button {
+        font: inherit;
+        border-radius: 5px;
+        padding: 12px;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        background: white;
+        border: 1px solid #adbbb4;
+        color: inherit;
+        font-weight: 400;
+        margin-top: 7px;
+        font-size: 16px;
+      }
+      textarea {
+        resize: vertical;
+        display: block;
+      }
+      button {
+        background: #145749;
+        color: white;
+        cursor: pointer;
+        border: 0;
+        padding: 14px 22px;
+        font-weight: 600;
+      }
+      button:hover {
+        background: #0a4136;
+      }
+      :focus-visible {
+        outline: 3px solid #14846a;
+        outline-offset: 3px;
+      }
+      aside {
+        background: #bddace;
+        padding: clamp(26px, 4vw, 68px) 9%;
+        border-radius: 8px;
+      }
+      article {
+        background: white;
+        padding: 7%;
+        transform: rotate(3deg);
+        box-shadow:
+          0 1px 0 #ccc,
+          0 5px white,
+          0 6px #aaa,
+          0 10px white,
+          0 14px 30px #1a493d33;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font:
+          normal 32px/1.1 Georgia,
+          serif;
+        letter-spacing: -1px;
+      }
+      article h2 {
+        text-align: center;
+        font:
+          bold clamp(28px, 3.4vw, 50px)/1 Georgia,
+          serif;
+        margin: 0 0 14px;
+        letter-spacing: -0.055em;
+      }
+      .issue {
+        display: flex;
+        justify-content: space-between;
+        border-block: 1px solid;
+        padding: 6px 0;
+        font: 11px monospace;
+        text-transform: uppercase;
+      }
+      svg {
+        width: 100%;
+        margin: 16px 0 0;
+        display: block;
+      }
+      h3 {
+        font:
+          normal clamp(25px, 2.4vw, 38px)/1.05 Georgia,
+          serif;
+        margin: 14px 0;
+        letter-spacing: -0.04em;
+      }
+      .columns {
+        height: 58px;
+        background: repeating-linear-gradient(
+          #abb9b4 0 2px,
+          transparent 2px 7px
+        );
+        column-count: 3;
+        column-rule: 10px solid white;
+      }
+      .columns:after {
+        content: '';
+        display: block;
+        height: 160px;
+      }
+      footer {
+        border-top: 1px solid #bcc8bf;
+        padding: 22px 0 32px;
+        flex-wrap: wrap;
+      }
+      dialog {
+        width: min(500px, 94%);
+        padding: 30px;
+        border: 0;
+        border-radius: 10px;
+        color: inherit;
+      }
+      dialog h2 {
+        margin: 0 0 16px;
+      }
+      dialog p {
+        margin-bottom: 15px;
+      }
+      dialog::backdrop {
+        background: #14292480;
+      }
+      dialog textarea {
+        margin-bottom: 18px;
+        font: 14px/1.5 monospace;
+      }
+      .close {
+        float: right;
+        background: none;
+        color: inherit;
+        padding: 0 6px;
+        font-size: 24px;
+      }
+      .close:hover {
+        background: #eee;
+      }
+      @media (max-width: 800px) {
+        main {
+          grid-template-columns: 1fr;
+          gap: 42px;
+          padding: 42px 0;
+        }
+        aside {
+          max-width: 490px;
+          margin: auto;
+          width: 100%;
+        }
+        nav,
+        .line {
+          gap: 12px;
+        }
+        .logo {
+          font-size: 36px;
+        }
+        header {
+          gap: 10px;
+        }
+        nav {
+          font-size: 13px;
+        }
+        footer {
+          gap: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="logo">Gazette</span>
+      <nav>
+        <a href="/full-court-press/">Read a sample</a
+        ><a href="https://github.com/Yokanater/gazette">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section>
+        <h1>Make your own newspaper.</h1>
+        <p>
+          Pick a beat and a schedule. Your AI editor researches the news and
+          writes complete stories for the web or email.
+        </p>
+        <form id="setup">
+          <label
+            >Newspaper name<input
+              id="paper"
+              required
+              maxlength="70"
+              placeholder="The Field Notes"
+          /></label>
+          <label
+            >What should it cover?<textarea
+              id="brief"
+              required
+              rows="3"
+              maxlength="2000"
+              placeholder="New discoveries in astronomy, with a guide to what I can see in the night sky from Mumbai."
+            ></textarea>
+          </label>
+          <div class="line">
+            <label
+              >Frequency<select id="pace">
+                <option value="day">Daily</option>
+                <option value="weekday">Weekdays</option>
+                <option value="week">Weekly</option>
+                <option value="month">Monthly</option>
+              </select></label
+            >
+            <label
+              >Delivery<select id="delivery">
+                <option>Website</option>
+                <option>Email</option>
+                <option>Website and email</option>
+              </select></label
+            >
+          </div>
+          <button>Get setup instructions →</button>
+        </form>
+      </section>
+      <aside aria-label="Sample newspaper layout">
+        <article>
+          <h2 id="preview">The Field Notes</h2>
+          <div class="issue">
+            <span>Vol. 1 · No. 1</span><span id="frequency">Daily</span>
+          </div>
+          <svg viewBox="0 0 400 210" aria-hidden="true">
+            <rect width="400" height="210" fill="#193e3d" />
+            <circle cx="296" cy="78" r="53" fill="#ffdb79" />
+            <path
+              d="M0 160L76 107 109 130 189 65 256 122 284 109 400 167V210H0"
+              fill="#85b9a7"
+            />
+            <path
+              d="M0 180L72 150 106 161 197 113 266 175 355 129 400 152V210H0"
+              fill="#427767"
+            />
+            <path d="M0 188Q148 137 250 182T400 164V210H0" fill="#102d2b" />
+            <g fill="#fffcef">
+              <path
+                d="M80 18l2 11 11 2-11 2-2 11-2-11-11-2 11-2zM212 23l1 6 6 1-6 1-1 6-1-6-6-1 6-1z"
+              />
+              <circle cx="25" cy="77" r="2" />
+              <circle cx="125" cy="54" r="2" />
+              <circle cx="160" cy="21" r="1.8" />
+              <circle cx="377" cy="41" r="2" />
+              <path d="M45 100l88-47 6 12-87 46zM128 51l13-7 12 22-14 8z" />
+              <path
+                d="M94 87l-25 78m25-78 33 77m-33-77 1 77"
+                stroke="#fffcef"
+                stroke-width="5"
+              />
+            </g>
+          </svg>
+          <h3>A field guide to the night sky</h3>
+          <div class="columns"></div>
+        </article>
+      </aside>
+    </main>
+    <footer>
+      <span>Open-source publishing with your own AI agent.</span
+      ><a href="https://github.com/Yokanater/gazette#or-run-it-yourself"
+        >Setup guide ↗</a
+      >
+    </footer>
+    <dialog id="result" aria-labelledby="heading">
+      <form method="dialog">
+        <button class="close" aria-label="Close">×</button>
+      </form>
+      <h2 id="heading">Start your first edition</h2>
+      <p>
+        Paste these instructions into Claude Code, Codex or another agent with
+        web and file access. Your agent sets up the paper on your computer.
+      </p>
+      <textarea
+        readonly
+        id="promptText"
+        rows="7"
+        aria-label="Instructions for your agent"
+      ></textarea>
+      <div class="line">
+        <button id="copy">Copy instructions</button
+        ><a id="download" download="newspaper.yaml">Download settings</a>
+      </div>
+    </dialog>
+    <script>
+      const el = (id) => document.getElementById(id)
+      const title = el('paper'),
+        brief = el('brief'),
+        pace = el('pace')
+      title.oninput = () => {
+        el('preview').textContent = title.value.trim() || title.placeholder
+        title.setCustomValidity('')
+      }
+      brief.oninput = () => brief.setCustomValidity('')
+      pace.onchange = () =>
+        (el('frequency').textContent = pace.selectedOptions[0].text)
+      el('setup').onsubmit = (e) => {
+        e.preventDefault()
+        for (const field of [title, brief])
+          if (!field.value.trim()) {
+            field.setCustomValidity('Please fill in this field.')
+            field.reportValidity()
+            return
+          }
+        const config =
+          'name: ' +
+          JSON.stringify(title.value.trim()) +
+          '\nbrief: ' +
+          JSON.stringify(brief.value.trim()) +
+          '\ntheme: print\neditor:\n  every: ' +
+          pace.value +
+          '\n'
+        el('promptText').value =
+          'Read AGENTS.md at https://github.com/Yokanater/gazette and set up my newspaper using this configuration. Delivery preference is ' +
+          el('delivery').value.toLowerCase() +
+          '. Prepare a first edition and show me a preview before scheduling, sending or deploying.\n\n' +
+          config
+        el('download').href =
+          'data:text/plain;charset=utf-8,' + encodeURIComponent(config)
+        el('copy').textContent = 'Copy instructions'
+        el('result').showModal()
+      }
+      el('copy').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(el('promptText').value)
+          el('copy').textContent = 'Copied'
+        } catch {
+          el('promptText').select()
+          el('copy').textContent = 'Select and copy'
+        }
+      }
+    </script>
+  </body>
+</html>

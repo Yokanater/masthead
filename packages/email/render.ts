@@ -1,5 +1,5 @@
-import type { Block, Edition, Paper } from '@masthead/core'
-import { inline, plain } from '@masthead/core/text'
+import type { Block, Edition, Paper } from '@gazette/core'
+import { inline, plain } from '@gazette/core/text'
 
 export type RenderOptions = {
   /** Public address of the reader. Without it, no images and no web links. */

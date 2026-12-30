@@ -1,9 +1,9 @@
 {
-  "name": "@masthead/cli",
+  "name": "@gazette/cli",
   "type": "module",
   "dependencies": {
-    "@masthead/core": "workspace:*",
-    "@masthead/editor": "workspace:*",
-    "@masthead/email": "workspace:*"
+    "@gazette/core": "workspace:*",
+    "@gazette/editor": "workspace:*",
+    "@gazette/email": "workspace:*"
   }
 }

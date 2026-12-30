@@ -12,17 +12,17 @@ look after.
 ## Prerequisites
 
 - [Bun](https://bun.sh) and Node 22.12 or newer
-- A checkout of this repository: `git clone <this repo> masthead && cd masthead && bun install`
+- A checkout of this repository: `git clone <this repo> gazette && cd gazette && bun install`
 - For the built-in editor: a Claude API key (`ANTHROPIC_API_KEY`)
 - For email: a [Resend](https://resend.com) API key, or any SMTP account
 
-Run every `bun masthead` command from the root of the Masthead checkout. Paths to
+Run every `bun gazette` command from the root of the Gazette checkout. Paths to
 your paper can point anywhere.
 
 ## Create a paper
 
 ```sh
-bun masthead init ../my-paper      # copies the sample paper; the folder must not exist yet
+bun gazette init ../my-paper      # copies the sample paper; the folder must not exist yet
 cd ../my-paper && git init     # keep it in its own repository
 ```
 
@@ -40,11 +40,11 @@ sample editions and images when you have one of your own.
 ## The daily loop
 
 ```sh
-bun masthead edit ../my-paper       # research the web and write editions/<today>.json
-bun masthead validate ../my-paper   # check every edition and image
-bun masthead build ../my-paper      # static site in apps/reader/dist
+bun gazette edit ../my-paper       # research the web and write editions/<today>.json
+bun gazette validate ../my-paper   # check every edition and image
+bun gazette build ../my-paper      # static site in apps/reader/dist
 # deploy: copy the built folder to your host
-bun masthead send ../my-paper       # email the latest edition
+bun gazette send ../my-paper       # email the latest edition
 ```
 
 What to know about each step:
@@ -82,16 +82,16 @@ Under a path (`https://user.github.io/my-paper/`, the GitHub Pages default for
 a project repo), build with the path as base:
 
 ```sh
-bun masthead build ../my-paper --base /my-paper/ --outDir "$HOME/my-paper-site"
+bun gazette build ../my-paper --base /my-paper/ --outDir "$HOME/my-paper-site"
 ```
 
 Without `--base` the page loads but has no styles, scripts or fonts, because
 they are requested from the domain root. Link to the paper with the trailing
-slash (`.../my-paper/`). Set `MASTHEAD_SITE_URL` (below) to the full address,
+slash (`.../my-paper/`). Set `GAZETTE_SITE_URL` (below) to the full address,
 path included.
 
 The recipes handle this for you: the GitHub workflow reads the path from Pages,
-the others take `MASTHEAD_BASE`.
+the others take `GAZETTE_BASE`.
 
 ## Secrets and settings
 
@@ -101,14 +101,14 @@ Secrets are environment variables, never files in the paper.
 | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `ANTHROPIC_API_KEY`                                | `edit`                                                                                |
 | `RESEND_API_KEY`                                   | `send` through Resend                                                                 |
-| `MASTHEAD_RELAY_TOKEN`                             | `send` through someone's [Masthead relay](../relay/README.md); no mail account needed |
+| `GAZETTE_RELAY_TOKEN`                             | `send` through someone's [Gazette relay](../relay/README.md); no mail account needed |
 | `SMTP_URL`                                         | `send` through SMTP, e.g. `smtps://user:pass@smtp.example.com:465`                    |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | SMTP, spelled out, instead of `SMTP_URL` (port defaults to 587)                       |
-| `MASTHEAD_EMAIL_TRANSPORT`                         | `smtp` or `resend`, when both are configured                                          |
-| `MASTHEAD_EMAIL_FROM`                              | sender, e.g. `The Signal <paper@example.com>`                                         |
-| `MASTHEAD_EMAIL_TO`                                | readers, comma separated                                                              |
-| `MASTHEAD_SITE_URL`                                | public address of the site, for links and images in the email                         |
-| `MASTHEAD_EMAIL_UNSUBSCRIBE`                       | `mailto:` or `https://` unsubscribe address; `{email}` is replaced with the reader's  |
+| `GAZETTE_EMAIL_TRANSPORT`                         | `smtp` or `resend`, when both are configured                                          |
+| `GAZETTE_EMAIL_FROM`                              | sender, e.g. `The Signal <paper@example.com>`                                         |
+| `GAZETTE_EMAIL_TO`                                | readers, comma separated                                                              |
+| `GAZETTE_SITE_URL`                                | public address of the site, for links and images in the email                         |
+| `GAZETTE_EMAIL_UNSUBSCRIBE`                       | `mailto:` or `https://` unsubscribe address; `{email}` is replaced with the reader's  |
 
 The non-secret ones can live in `newspaper.yaml` instead (the environment
 wins when both are set):
@@ -120,7 +120,7 @@ email:
   site: https://user.github.io/my-paper/
 ```
 
-Reader addresses in a public repo are public: use `MASTHEAD_EMAIL_TO` there.
+Reader addresses in a public repo are public: use `GAZETTE_EMAIL_TO` there.
 
 Where the variables go:
 
@@ -128,7 +128,7 @@ Where the variables go:
 | -------------------------- | --------------------------------------------------------------------------- |
 | Your laptop                | your shell, or `export` lines in a file you `source`                        |
 | GitHub Actions             | repository Settings → Secrets and variables → Actions                       |
-| A server with cron         | `~/.config/masthead/env`, mode 600 ([template](../deploy/cron/env.example)) |
+| A server with cron         | `~/.config/gazette/env`, mode 600 ([template](../deploy/cron/env.example)) |
 | Docker Compose             | `deploy/docker/.env`, passed only to the publish job                        |
 | Cloudflare Pages / Netlify | nowhere: these only build, and the build needs no secrets                   |
 
@@ -147,17 +147,17 @@ Each is in [`deploy/`](../deploy/), commented, and short enough to read first.
 
 1. Push your paper folder to a GitHub repository (files at the repo root).
 2. Copy `deploy/github-actions/newspaper.yml` to `.github/workflows/newspaper.yml`
-   in that repo. Set `MASTHEAD_REPO` at the top to the Masthead repository you use.
+   in that repo. Set `GAZETTE_REPO` at the top to the Gazette repository you use.
 3. Settings → Pages → Source: **GitHub Actions**.
 4. Settings → Secrets and variables → Actions: add `ANTHROPIC_API_KEY`, a mail
-   credential (`RESEND_API_KEY` or `SMTP_URL`), `MASTHEAD_EMAIL_FROM` and
-   `MASTHEAD_EMAIL_TO`.
+   credential (`RESEND_API_KEY` or `SMTP_URL`), `GAZETTE_EMAIL_FROM` and
+   `GAZETTE_EMAIL_TO`.
 5. Actions → Newspaper → Run workflow, to test it now. After that it runs
    daily at 06:00 UTC; change the `cron:` line to move it.
 
-Switches, as repository _variables_: `MASTHEAD_EDIT=false` if you write editions
-yourself (pushing an edition rebuilds the site), `MASTHEAD_SEND=false` for no
-email, `MASTHEAD_PAGES=false` to host elsewhere, `MASTHEAD_TZ=Europe/Paris` so "today"
+Switches, as repository _variables_: `GAZETTE_EDIT=false` if you write editions
+yourself (pushing an edition rebuilds the site), `GAZETTE_SEND=false` for no
+email, `GAZETTE_PAGES=false` to host elsewhere, `GAZETTE_TZ=Europe/Paris` so "today"
 is your today.
 
 Two things GitHub does that you should expect: scheduled runs can start
@@ -174,5 +174,5 @@ activity for 60 days. The daily edition commit counts as activity.
   skip it when today's file is there; pass `--force` to rewrite.
 - **`<date> was already sent to every reader`**: that is `sent.json` doing its
   job. `--force` sends again.
-- **Images missing in the email**: `MASTHEAD_SITE_URL` is unset or lacks the
-  sub-path. Check with `bun masthead send ../my-paper --dry-run`.
+- **Images missing in the email**: `GAZETTE_SITE_URL` is unset or lacks the
+  sub-path. Check with `bun gazette send ../my-paper --dry-run`.

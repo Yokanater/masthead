@@ -1,13 +1,13 @@
-# Masthead
+# Gazette
 
-**Modular, Agentic Journalism**
+[Set up your newspaper](https://gazette.yasht.fyi/) · [Read Full-Court Press](https://gazette.yasht.fyi/full-court-press/)
 
-Masthead is an open-source template for a personal newspaper. You say what you
+Gazette is an open-source template for a personal newspaper. You say what you
 want to read in plain words. An agent researches the live web and writes each
 edition as complete stories, skipping links you'll never read. You read it on a static site, in your
 inbox, or both. Everything is files you own.
 
-Masthead has no AI service of its own. It gives an agent the file formats, the
+Gazette has no AI service of its own. It gives an agent the file formats, the
 editorial standards, the checks, the website and the email.
 
 ## Hand it to your agent
@@ -15,7 +15,7 @@ editorial standards, the checks, the website and the email.
 No setup of your own. Paste this to Claude Code, Codex, Cursor or any agent
 that can browse the web and run commands:
 
-> Read AGENTS.md in https://github.com/Yokanater/masthead and make me a
+> Read AGENTS.md in https://github.com/Yokanater/gazette and make me a
 > newspaper. Every weekday, five minutes on Solana developer news. Lead with
 > breaking changes, dig through release notes and small engineering blogs, and
 > skip token prices.
@@ -28,22 +28,22 @@ offers to keep it on a schedule. [AGENTS.md](AGENTS.md) is the guide it follows.
 With [Bun](https://bun.sh), and nothing to clone or install:
 
 ```sh
-alias masthead='bunx github:Yokanater/masthead'
+alias gazette='bunx github:Yokanater/gazette'
 
-masthead init my-paper "sports meets tech, led by what AI labs are doing"
-masthead edit my-paper            # research the web, write the edition
-masthead send my-paper --dry-run  # render the email to a file
-masthead dev my-paper             # read it at localhost:4321
+gazette init my-paper "sports meets tech, led by what AI labs are doing"
+gazette edit my-paper            # research the web, write the edition
+gazette send my-paper --dry-run  # render the email to a file
+gazette dev my-paper             # read it at localhost:4321
 ```
 
 The command is one small file. Only `dev` and `build` need the site builder,
-which is installed once into `~/.cache/masthead` the first time you use them
-(about 220 MB, plus Node 22.12 or newer). To work on Masthead itself, clone the
-repository, run `bun install` and use `bun masthead` in place of `masthead`.
+which is installed once into `~/.cache/gazette` the first time you use them
+(about 220 MB, plus Node 22.12 or newer). To work on Gazette itself, clone the
+repository, run `bun install` and use `bun gazette` in place of `gazette`.
 
 `init` with a sentence and `edit` use the built-in editor, which runs on Claude
 through Claude Code if you are signed in, or the Claude API with
-`ANTHROPIC_API_KEY`. `masthead init my-paper` with no sentence copies the
+`ANTHROPIC_API_KEY`. `gazette init my-paper` with no sentence copies the
 sample paper, **The Signal**, so you can try the reader with no agent at all.
 
 | Command                     | What it does                                             |
@@ -134,7 +134,7 @@ design:
 
 [examples/designs](examples/designs) has seven complete looks to copy from, from a broadsheet to a terminal.
 
-`masthead build my-paper --outDir ./site` writes a static site you can serve
+`gazette build my-paper --outDir ./site` writes a static site you can serve
 from any host; add `--base /my-paper/` when it lives under a sub-path. The
 [self-hosting guide](docs/self-hosting.md) and the recipes in [deploy/](deploy)
 cover GitHub Pages on a schedule, Cloudflare Pages, Netlify, Docker and a VPS

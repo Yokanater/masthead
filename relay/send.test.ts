@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test'
 import { handle, issue, reader } from './api/send'
 
 const env = {
-  MASTHEAD_RELAY_SECRET: 'secret',
-  MASTHEAD_RELAY_FROM: 'paper@mail.example.com',
+  GAZETTE_RELAY_SECRET: 'secret',
+  GAZETTE_RELAY_FROM: 'paper@mail.example.com',
   RESEND_API_KEY: 're_test',
 }
 const url = 'https://relay.example.com/api/send'
@@ -65,7 +65,7 @@ test('the relay turns away what it should', async () => {
   expect(await status(new Request(url, { method: 'POST' }))).toBe(401)
   expect(
     await status(post(token), {
-      MASTHEAD_RELAY_BLOCKED: 'a@b.co, Friend@example.com',
+      GAZETTE_RELAY_BLOCKED: 'a@b.co, Friend@example.com',
     }),
   ).toBe(403)
   expect(await status(post(token, 'not json'))).toBe(400)

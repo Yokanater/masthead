@@ -1,4 +1,4 @@
 {
-  "name": "@masthead/themes",
+  "name": "@gazette/themes",
   "exports": "./themes.css"
 }

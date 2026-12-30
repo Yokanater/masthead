@@ -18,7 +18,7 @@ export function agent(
   // Claude Code rejects the $schema key that zod adds.
   const { $schema: _, ...shape } = z.toJSONSchema(answer)
   const schema = JSON.stringify(shape)
-  const cwd = mkdtempSync(join(tmpdir(), 'masthead-editor-'))
+  const cwd = mkdtempSync(join(tmpdir(), 'gazette-editor-'))
   let session: string | undefined
   return async (system, messages) => {
     // The first turn starts a session; a rejected draft resumes it with only

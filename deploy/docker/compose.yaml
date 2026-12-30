@@ -1,7 +1,7 @@
 # A paper on one machine with Docker: Caddy serves a volume, and a one-shot
 # "publish" job refills it. Run from this directory:
 #
-#   cp ../cron/env.example .env && chmod 600 .env   # fill in; MASTHEAD_DEPLOY is set below
+#   cp ../cron/env.example .env && chmod 600 .env   # fill in; GAZETTE_DEPLOY is set below
 #   export PAPER_DIR=/path/to/my-paper              # default: ../../../my-paper
 #   docker compose up -d site                       # serve on http://localhost:8080
 #   docker compose run --rm publish                 # edit -> validate -> build -> send
@@ -9,9 +9,9 @@
 # Schedule the job from the host's crontab (cron lives outside the container,
 # so nothing runs between editions):
 #
-#   0 6 * * * cd /path/to/masthead/deploy/docker && docker compose run --rm publish >> /var/log/masthead.log 2>&1
+#   0 6 * * * cd /path/to/gazette/deploy/docker && docker compose run --rm publish >> /var/log/gazette.log 2>&1
 #
-# After updating Masthead: docker compose build publish
+# After updating Gazette: docker compose build publish
 
 services:
   site:
@@ -30,9 +30,9 @@ services:
       target: engine
     env_file: .env
     environment:
-      MASTHEAD_ENV_FILE: /dev/null # settings come from env_file above
-      MASTHEAD_OUT: /tmp/site # built here, then synced, so the live site is never half-written
-      MASTHEAD_DEPLOY: /srv/ # with MASTHEAD_BASE=/my-paper/, use /srv/my-paper/
+      GAZETTE_ENV_FILE: /dev/null # settings come from env_file above
+      GAZETTE_OUT: /tmp/site # built here, then synced, so the live site is never half-written
+      GAZETTE_DEPLOY: /srv/ # with GAZETTE_BASE=/my-paper/, use /srv/my-paper/
     volumes:
       - ${PAPER_DIR:-../../../my-paper}:/paper # your paper; new editions are written here
       - site:/srv

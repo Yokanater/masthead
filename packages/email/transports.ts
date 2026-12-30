@@ -74,18 +74,18 @@ export function ticket(token?: string) {
 }
 
 /**
- * A Masthead relay sends through its host's mail account. The token names the
+ * A Gazette relay sends through its host's mail account. The token names the
  * relay and the one reader it may mail, so `to` and the sender's address are
  * the relay's to decide; the paper only supplies its name.
  */
 export function relay(env: Env, request: typeof fetch = fetch) {
-  const token = env.MASTHEAD_RELAY_TOKEN
+  const token = env.GAZETTE_RELAY_TOKEN
   const target = ticket(token)
   if (!target)
-    throw Error('Set MASTHEAD_RELAY_TOKEN to the token you were given')
+    throw Error('Set GAZETTE_RELAY_TOKEN to the token you were given')
   return {
     async send({ from, subject, html, text }: Message) {
-      const response = await request(env.MASTHEAD_RELAY_URL || target.url, {
+      const response = await request(env.GAZETTE_RELAY_URL || target.url, {
         method: 'POST',
         headers: {
           Authorization: 'Bearer ' + token,
@@ -112,21 +112,21 @@ export const transports: Record<string, (env: Env) => Transport> = {
   relay,
 }
 
-/** MASTHEAD_EMAIL_TRANSPORT, then `email.transport`, then whichever has credentials. */
+/** GAZETTE_EMAIL_TRANSPORT, then `email.transport`, then whichever has credentials. */
 export function pick(env: Env, configured?: string, available = transports) {
   const name =
-    env.MASTHEAD_EMAIL_TRANSPORT ||
+    env.GAZETTE_EMAIL_TRANSPORT ||
     configured ||
     (env.RESEND_API_KEY
       ? 'resend'
       : env.SMTP_URL || env.SMTP_HOST
         ? 'smtp'
-        : env.MASTHEAD_RELAY_TOKEN
+        : env.GAZETTE_RELAY_TOKEN
           ? 'relay'
           : undefined)
   if (!name)
     throw Error(
-      'No mail transport. Set MASTHEAD_RELAY_TOKEN, RESEND_API_KEY, or SMTP_URL (or SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS).',
+      'No mail transport. Set GAZETTE_RELAY_TOKEN, RESEND_API_KEY, or SMTP_URL (or SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS).',
     )
   if (!Object.hasOwn(available, name))
     throw Error(

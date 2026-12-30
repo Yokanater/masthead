@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { loadPaper } from '@masthead/core/load'
+import { loadPaper } from '@gazette/core/load'
 import { render } from './render'
 import {
   pick,
@@ -26,7 +26,7 @@ export {
   type Transport,
 } from './transports'
 
-const usage = `masthead send [directory] [flags]
+const usage = `gazette send [directory] [flags]
 
   --date YYYY-MM-DD  edition to send (default: the latest)
   --dry-run          write the .html and .txt and send nothing
@@ -34,9 +34,9 @@ const usage = `masthead send [directory] [flags]
   --to <address>     send a test to this address only; not recorded
   --force            send again to readers who already have this edition
 
-Environment: MASTHEAD_EMAIL_FROM, MASTHEAD_EMAIL_TO (comma separated), MASTHEAD_SITE_URL,
-MASTHEAD_EMAIL_UNSUBSCRIBE, MASTHEAD_EMAIL_TRANSPORT (smtp, resend or relay), RESEND_API_KEY,
-MASTHEAD_RELAY_TOKEN (a token from someone who hosts a Masthead relay),
+Environment: GAZETTE_EMAIL_FROM, GAZETTE_EMAIL_TO (comma separated), GAZETTE_SITE_URL,
+GAZETTE_EMAIL_UNSUBSCRIBE, GAZETTE_EMAIL_TRANSPORT (smtp, resend or relay), RESEND_API_KEY,
+GAZETTE_RELAY_TOKEN (a token from someone who hosts a Gazette relay),
 SMTP_URL or SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS.`
 
 /** Readers who have each edition, by hashed address so the file can be public. */
@@ -86,8 +86,8 @@ export async function run(
       : paper.editions[0]
     if (!edition) throw Error(`No edition dated ${flags.date}`)
 
-    const site = env.MASTHEAD_SITE_URL || settings.site
-    const unsubscribe = env.MASTHEAD_EMAIL_UNSUBSCRIBE || settings.unsubscribe
+    const site = env.GAZETTE_SITE_URL || settings.site
+    const unsubscribe = env.GAZETTE_EMAIL_UNSUBSCRIBE || settings.unsubscribe
     const compose = (to: string) => {
       // {email} lets one address serve every reader.
       const leave = unsubscribe?.replaceAll('{email}', encodeURIComponent(to))
@@ -108,14 +108,14 @@ export async function run(
       ? { name: '', transport: undefined }
       : pick(env, settings.transport, options.transports ?? transports)
     const relayed =
-      name === 'relay' ? ticket(env.MASTHEAD_RELAY_TOKEN) : undefined
+      name === 'relay' ? ticket(env.GAZETTE_RELAY_TOKEN) : undefined
     const test = flags.to?.flatMap(list)
     const readers = [
       ...new Map(
         (
           test ?? [
             ...(relayed ? [relayed.to] : (settings.to ?? [])),
-            ...(relayed ? [] : list(env.MASTHEAD_EMAIL_TO)),
+            ...(relayed ? [] : list(env.GAZETTE_EMAIL_TO)),
           ]
         ).map((address) => [address.toLowerCase(), address]),
       ).values(),
@@ -127,7 +127,7 @@ export async function run(
       // One folder per paper, so two papers' previews never overwrite each other.
       const out = resolve(
         flags.out ??
-          join(tmpdir(), 'masthead-email', basename(resolve(directory))),
+          join(tmpdir(), 'gazette-email', basename(resolve(directory))),
       )
       const mail = compose(readers[0] ?? 'reader@example.com')
       await mkdir(out, { recursive: true })
@@ -140,15 +140,15 @@ export async function run(
       print(`Would send to ${readers.length} reader(s). Nothing was sent.`)
       print(`Wrote ${join(out, edition.date)}.html and .txt`)
       if (!site)
-        print('No site URL (email.site or MASTHEAD_SITE_URL), so no images.')
+        print('No site URL (email.site or GAZETTE_SITE_URL), so no images.')
       return 0
     }
 
     const from =
-      env.MASTHEAD_EMAIL_FROM || settings.from || (relayed && paper.config.name)
-    if (!from) throw Error('Set email.from or MASTHEAD_EMAIL_FROM')
+      env.GAZETTE_EMAIL_FROM || settings.from || (relayed && paper.config.name)
+    if (!from) throw Error('Set email.from or GAZETTE_EMAIL_FROM')
     if (!readers.length)
-      throw Error('No readers. Set email.to, MASTHEAD_EMAIL_TO or --to')
+      throw Error('No readers. Set email.to, GAZETTE_EMAIL_TO or --to')
 
     const file = join(directory, sentLog)
     const log: Log = await readFile(file, 'utf8').then(JSON.parse, (error) => {

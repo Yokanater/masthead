@@ -11,8 +11,8 @@ here is small enough to read before you use it.
 | A VPS or home server, any web server or bucket | [cron/](cron/)                                         |
 | A container                                    | [docker/](docker/)                                     |
 
-All recipes run the same commands: `bun masthead edit`, `validate`, `build` and
-`send`. They pass two Astro flags through `bun masthead build`:
+All recipes run the same commands: `bun gazette edit`, `validate`, `build` and
+`send`. They pass two Astro flags through `bun gazette build`:
 
 - `--base /my-paper/` when the site is served under a path instead of the root
   of a domain. Without it, a site under a path loads with no styles or scripts.

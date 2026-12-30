@@ -8,7 +8,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { edition, type Paper } from '@masthead/core'
+import { edition, type Paper } from '@gazette/core'
 import { check, edit, key, prompt, type Message, type Send } from './edit'
 import { assignment, load, next, run, start, today } from './index'
 
@@ -55,7 +55,7 @@ function script(...turns: Message[]) {
   return { send, calls }
 }
 const copy = () => {
-  const dir = mkdtempSync(join(tmpdir(), 'masthead-editor-'))
+  const dir = mkdtempSync(join(tmpdir(), 'gazette-editor-'))
   cpSync(signal, dir, { recursive: true })
   return dir
 }
@@ -266,7 +266,7 @@ test('run refuses to overwrite an edition unless forced', async () => {
 })
 
 test('run starts a brand-new paper and defaults to today', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'masthead-editor-'))
+  const dir = mkdtempSync(join(tmpdir(), 'gazette-editor-'))
   writeFileSync(
     join(dir, 'newspaper.yaml'),
     'name: Fresh\nbrief: Rust news\neditor:\n  stories: 2\n',
@@ -342,7 +342,7 @@ test('the paper comes out at the pace the reader chose', async () => {
   expect(next(['mon', 'thu'], '2027-01-07', '2027-01-08')).toBe('2027-01-11')
   expect(next(['mon', 'thu'], undefined, '2027-01-05')).toBe('2027-01-07')
 
-  const dir = mkdtempSync(join(tmpdir(), 'masthead-editor-'))
+  const dir = mkdtempSync(join(tmpdir(), 'gazette-editor-'))
   writeFileSync(
     join(dir, 'newspaper.yaml'),
     'name: Weekly\nbrief: Rust news\neditor:\n  every: week\n',
@@ -360,7 +360,7 @@ test('the paper comes out at the pace the reader chose', async () => {
 })
 
 test('a paper can be started from one sentence', async () => {
-  const dir = join(mkdtempSync(join(tmpdir(), 'masthead-editor-')), 'paper')
+  const dir = join(mkdtempSync(join(tmpdir(), 'gazette-editor-')), 'paper')
   const reply = (over = {}) =>
     turn([
       {
@@ -394,7 +394,7 @@ test('a paper can be started from one sentence', async () => {
 })
 
 test('any agent can ask for its assignment', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'masthead-editor-'))
+  const dir = mkdtempSync(join(tmpdir(), 'gazette-editor-'))
   writeFileSync(
     join(dir, 'newspaper.yaml'),
     'name: Weekly\nbrief: Rust news\neditor:\n  every: week\n  stories: 4\n',

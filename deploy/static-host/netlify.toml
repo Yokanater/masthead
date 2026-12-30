@@ -7,8 +7,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  MASTHEAD_REPO = "https://github.com/OWNER/masthead.git" # <- change me
-  MASTHEAD_REF = "main"
+  GAZETTE_REPO = "https://github.com/OWNER/gazette.git" # <- change me
+  GAZETTE_REF = "main"
 
 # Fingerprinted assets never change; the page itself should always be fresh.
 [[headers]]

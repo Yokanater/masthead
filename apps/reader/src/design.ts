@@ -1,4 +1,4 @@
-import type { Design } from '@masthead/core'
+import type { Design } from '@gazette/core'
 
 // Turns the `design` block of newspaper.yaml into CSS variables and layout
 // attributes on <html>. style.css reads nothing else.

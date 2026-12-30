@@ -1,4 +1,4 @@
-// The Masthead relay: one small function that sends papers through the
+// The Gazette relay: one small function that sends papers through the
 // host's mail account, so readers need a token instead of a mail provider.
 // A token can only ever mail the one address it was issued for, once a day.
 // Everything lives in this file so any serverless host can run it as is.
@@ -41,15 +41,16 @@ export async function handle(
   send: typeof fetch = fetch,
   now = new Date(),
 ) {
-  const secret = env.MASTHEAD_RELAY_SECRET
-  const from = env.MASTHEAD_RELAY_FROM
+  // Preserve signed tokens issued before the Vercel project was renamed.
+  const secret = env.GAZETTE_RELAY_SECRET ?? env.MASTHEAD_RELAY_SECRET
+  const from = env.GAZETTE_RELAY_FROM ?? env.MASTHEAD_RELAY_FROM
   if (!secret || !from || !env.RESEND_API_KEY)
     return reply(500, 'The relay is not set up.')
 
   const token = request.headers.get('authorization')?.replace(/^Bearer /, '')
   const to = token && reader(token, secret)
   if (!to) return reply(401, 'This token is not valid for this relay.')
-  const blocked = (env.MASTHEAD_RELAY_BLOCKED ?? '').toLowerCase().split(',')
+  const blocked = (env.GAZETTE_RELAY_BLOCKED ?? '').toLowerCase().split(',')
   if (blocked.map((address) => address.trim()).includes(to))
     return reply(403, 'This token has been switched off.')
 
@@ -76,7 +77,7 @@ export async function handle(
     String(name ?? '')
       .replace(/[^\p{L}\p{N} .,'&-]/gu, '')
       .trim()
-      .slice(0, 80) || 'Masthead'
+      .slice(0, 80) || 'Gazette'
   // The mail provider refuses a second, different message under the same key
   // for a day, which is what limits each reader to one paper a day.
   const day = now.toISOString().slice(0, 10)
@@ -86,7 +87,7 @@ export async function handle(
     headers: {
       Authorization: 'Bearer ' + env.RESEND_API_KEY,
       'Content-Type': 'application/json',
-      'Idempotency-Key': 'masthead-' + key.slice(0, 40),
+      'Idempotency-Key': 'gazette-' + key.slice(0, 40),
     },
     body: JSON.stringify({
       from: `${title} <${from}>`,

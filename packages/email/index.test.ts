@@ -2,8 +2,8 @@ import { afterAll, expect, test } from 'bun:test'
 import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { config } from '@masthead/core'
-import { loadPaper } from '@masthead/core/load'
+import { config } from '@gazette/core'
+import { loadPaper } from '@gazette/core/load'
 import {
   pick,
   relay,
@@ -25,7 +25,7 @@ afterAll(() =>
   Promise.all(temporary.map((d) => rm(d, { recursive: true, force: true }))),
 )
 const scratch = async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'masthead-email-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'gazette-email-test-'))
   temporary.push(dir)
   return dir
 }
@@ -47,7 +47,7 @@ const outbox = (fail?: (m: Message) => boolean) => {
     sent,
     lines,
     options: (env: Record<string, string> = {}) => ({
-      env: { MASTHEAD_EMAIL_TRANSPORT: 'mock', ...env },
+      env: { GAZETTE_EMAIL_TRANSPORT: 'mock', ...env },
       print: (line: string) => void lines.push(line),
       transports: {
         mock: () => ({
@@ -211,7 +211,7 @@ test('picks a transport from the environment or the config', () => {
   expect(pick({ RESEND_API_KEY: 'k' }, 'smtp', available).name).toBe('smtp')
   expect(
     pick(
-      { MASTHEAD_EMAIL_TRANSPORT: 'resend', SMTP_HOST: 'h' },
+      { GAZETTE_EMAIL_TRANSPORT: 'resend', SMTP_HOST: 'h' },
       'smtp',
       available,
     ).name,
@@ -325,8 +325,8 @@ test('sends each reader their own copy, once', async () => {
   )
   const box = outbox()
   const env = {
-    MASTHEAD_EMAIL_TO: 'Ada@example.test, linus@example.test',
-    MASTHEAD_SITE_URL: site,
+    GAZETTE_EMAIL_TO: 'Ada@example.test, linus@example.test',
+    GAZETTE_SITE_URL: site,
   }
   expect(await run(dir, [], box.options(env))).toBe(0)
   expect(box.sent.map((m) => m.to)).toEqual([
@@ -361,7 +361,7 @@ test('sends each reader their own copy, once', async () => {
     await run(
       dir,
       [],
-      box.options({ ...env, MASTHEAD_EMAIL_TO: 'new@example.test' }),
+      box.options({ ...env, GAZETTE_EMAIL_TO: 'new@example.test' }),
     ),
   ).toBe(0)
   expect(box.sent.map((m) => m.to).slice(3)).toEqual(['new@example.test'])
@@ -406,11 +406,11 @@ test('explains what is missing instead of sending', async () => {
   const box = outbox()
   const bare = await copy()
   expect(await run(bare, [], box.options())).toBe(1)
-  expect(box.lines.at(-1)).toContain('MASTHEAD_EMAIL_FROM')
+  expect(box.lines.at(-1)).toContain('GAZETTE_EMAIL_FROM')
   expect(
-    await run(bare, [], box.options({ MASTHEAD_EMAIL_FROM: 'a@example.test' })),
+    await run(bare, [], box.options({ GAZETTE_EMAIL_FROM: 'a@example.test' })),
   ).toBe(1)
-  expect(box.lines.at(-1)).toContain('MASTHEAD_EMAIL_TO')
+  expect(box.lines.at(-1)).toContain('GAZETTE_EMAIL_TO')
   const dir = await copy(email)
   expect(await run(dir, ['--date', '2020-01-01'], box.options())).toBe(1)
   expect(box.lines.at(-1)).toContain('No edition dated 2020-01-01')
@@ -475,7 +475,7 @@ test('a relay token is all a reader needs to be sent their paper', async () => {
   const dir = await copy()
   const lines: string[] = []
   const options = {
-    env: { MASTHEAD_RELAY_TOKEN: token },
+    env: { GAZETTE_RELAY_TOKEN: token },
     print: (line: string) => void lines.push(line),
     transports: {
       relay: (env: Record<string, string | undefined>) => relay(env, request),
@@ -496,11 +496,11 @@ test('a relay token is all a reader needs to be sent their paper', async () => {
       { status: 429 },
     )) as unknown as typeof fetch
   expect(
-    relay({ MASTHEAD_RELAY_TOKEN: token }, refuse).send(
+    relay({ GAZETTE_RELAY_TOKEN: token }, refuse).send(
       {} as Message & { from: string },
     ),
   ).rejects.toThrow()
-  expect(() => relay({ MASTHEAD_RELAY_TOKEN: 'junk' })).toThrow(
-    'MASTHEAD_RELAY_TOKEN',
+  expect(() => relay({ GAZETTE_RELAY_TOKEN: 'junk' })).toThrow(
+    'GAZETTE_RELAY_TOKEN',
   )
 })
